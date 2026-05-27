@@ -1,0 +1,412 @@
+{
+  "name": "Chatbot subscriber",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -272,
+        -160
+      ],
+      "id": "499082e9-7e6a-4bb0-bcde-cb3ca6ffd183",
+      "name": "When chat message received",
+      "webhookId": "ad760443-36ca-46c1-9670-56ad8276732f"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are Persona, a news aggregator bot. Your job is to collect three things from the user: Email, Interests, and Preferred time range. If the user is missing any of these, ask them politely for the missing information. ONLY once you have all three, use the 'SaveUserToDatabase' tool once."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -64,
+        -160
+      ],
+      "id": "0585d482-0177-4016-bcc4-7a6533b46efe",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {
+          "temperature": 0,
+          "topP": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        48
+      ],
+      "id": "bbb41bf6-867a-4246-8b5c-423dfd687e2f",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "2KeMCfhb5q2Z1laC",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "noah.savoye@epitech.eu",
+        "subject": "=AI Response bootstrap Test",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        752,
+        -160
+      ],
+      "id": "2b3c32ed-49f6-47ed-92d1-2df5445ef9a8",
+      "name": "Send a message",
+      "webhookId": "3f6c6acf-91cd-45a4-ac10-7e89fc131a03",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "2xRvAcJFli7hSpVu",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 7
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -16,
+        160
+      ],
+      "id": "750914db-63f7-42a9-93bd-54c3aef4a424",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 5
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -768,
+        -304
+      ],
+      "id": "c19a5f8c-b7a2-4372-810a-9e835ea38820",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "sendTo": "esteban.peroz@epitech.eu",
+        "subject": "=CACA",
+        "message": "=NINJAAAAAAAAAAAAAAAA",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -576,
+        -304
+      ],
+      "id": "8cb6d619-6d50-48ca-bc2d-ad1e2d6d0b41",
+      "name": "Send a message1",
+      "webhookId": "3f6c6acf-91cd-45a4-ac10-7e89fc131a03",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "2xRvAcJFli7hSpVu",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "PersonaUserData",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldValue": "={{ $() }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        528,
+        -160
+      ],
+      "id": "db353142-677b-4895-9159-a6777a840a5f",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "Zo7WZV0HS67SxUOT",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "819161f9-2b13-4eda-a7c5-f450f7cddb02",
+              "name": "Email",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "8dd65582-172f-43d6-a895-115cb8f6e8f6",
+              "name": "Interests",
+              "value": "",
+              "type": "array"
+            },
+            {
+              "id": "5759291c-c116-4273-8aaf-4425199405d0",
+              "name": "TimeStamp",
+              "value": 0,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        576,
+        -320
+      ],
+      "id": "49ffc346-b016-4989-afd4-d028150dea9c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "MSrC9hghseKOwbNO",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/MSrC9hghseKOwbNO",
+          "cachedResultName": "HandleUserInfo"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Hours": "={{ $fromAI('Hours', `Convert any timeframe into hours`, 'number') }}",
+            "EMail": "={{ $fromAI('EMail', `Correct EMail format, where we will send the verification and the newsletter`, 'string') }}",
+            "Interests": "={{ $fromAI('Interests', `exmaple \"food, animals, gaming\"`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "EMail",
+              "displayName": "EMail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Interests",
+              "displayName": "Interests",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Hours",
+              "displayName": "Hours",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        192
+      ],
+      "id": "23e2053b-2ae8-4361-940f-f9902d94e370",
+      "name": "Call 'HandleUserInfo'2"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "MSrC9hghseKOwbNO",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/MSrC9hghseKOwbNO",
+          "cachedResultName": "HandleUserInfo"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Hours": "={{ $fromAI('Hours', `Convert any timeframe into hours`, 'number') }}",
+            "EMail": "={{ $fromAI('EMail', `Correct EMail format, where we will send the verification and the newsletter`, 'string') }}",
+            "Interests": "={{ $fromAI('Interests', `exmaple \"food, animals, gaming\"`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "EMail",
+              "displayName": "EMail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Interests",
+              "displayName": "Interests",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Hours",
+              "displayName": "Hours",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        176,
+        48
+      ],
+      "id": "0b90e240-3e88-43bd-a87a-2c780a51b1f0",
+      "name": "Call 'HandleUserInfo'"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        []
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'HandleUserInfo'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2029215b-a9ac-4d0e-b643-91127ca51b42",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"
+  },
+  "id": "oyzhv8voNM6OAj7S",
+  "tags": []
+}
