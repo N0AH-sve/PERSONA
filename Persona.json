@@ -1,0 +1,526 @@
+{
+  "name": "Chatbot subscriber",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -272,
+        -160
+      ],
+      "id": "499082e9-7e6a-4bb0-bcde-cb3ca6ffd183",
+      "name": "When chat message received",
+      "webhookId": "ad760443-36ca-46c1-9670-56ad8276732f"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are Persona, a news aggregator bot. Your job is to collect three things from the user: Email, Interests, and Preferred time range. If the user is missing any of these, ask them politely for the missing information. ONLY once you have all three, use the 'SaveUserToDatabase' tool once."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -64,
+        -160
+      ],
+      "id": "0585d482-0177-4016-bcc4-7a6533b46efe",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "google/gemma-4-26b-a4b-it:free",
+        "options": {
+          "temperature": 0,
+          "topP": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        80
+      ],
+      "id": "bbb41bf6-867a-4246-8b5c-423dfd687e2f",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "2KeMCfhb5q2Z1laC",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 7
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -16,
+        160
+      ],
+      "id": "750914db-63f7-42a9-93bd-54c3aef4a424",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "tableId": "PersonaUserData",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "EMail",
+              "fieldValue": "={{ $('Confirmed to subscribe').item.json.query.email }}"
+            },
+            {
+              "fieldId": "Interests",
+              "fieldValue": "={{ $('Confirmed to subscribe').item.json.query.interests }}"
+            },
+            {
+              "fieldId": "timeInterval",
+              "fieldValue": "={{ $('Confirmed to subscribe').item.json.query.hours }}"
+            },
+            {
+              "fieldId": "nextTime",
+              "fieldValue": "={{ $('Get scheduled time').item.json.scheduled_delivery_time }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        368,
+        656
+      ],
+      "id": "db353142-677b-4895-9159-a6777a840a5f",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "Zo7WZV0HS67SxUOT",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "MSrC9hghseKOwbNO",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/MSrC9hghseKOwbNO",
+          "cachedResultName": "HandleUserInfo"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Hours": "={{ $fromAI('Hours', `Convert any timeframe into hours`, 'number') }}",
+            "EMail": "={{ $fromAI('EMail', `Correct EMail format, where we will send the verification and the newsletter`, 'string') }}",
+            "Interests": "={{ $fromAI('Interests', `exmaple \"food, animals, gaming\"`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "EMail",
+              "displayName": "EMail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Interests",
+              "displayName": "Interests",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Hours",
+              "displayName": "Hours",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        176,
+        48
+      ],
+      "id": "0b90e240-3e88-43bd-a87a-2c780a51b1f0",
+      "name": "Call 'HandleUserInfo'"
+    },
+    {
+      "parameters": {
+        "path": "subscribe-confirmation-persona",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -928,
+        576
+      ],
+      "id": "0897b16c-2d37-4e4c-b208-f572dc2d28dd",
+      "name": "Confirmed to subscribe",
+      "webhookId": "1bb0effe-1e96-444f-926c-5f3784638f58"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Verification Complete</title>\n  <style>\n    body { font-family: Arial, sans-serif; text-align: center; padding: 60px 20px; background-color: #121212; color: #ffffff; }\n    .card { background: #1e1e1e; padding: 40px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.5); border: 1px solid #333; }\n    h1 { color: #2ecc71; margin-bottom: 15px; font-size: 26px; }\n    p { color: #aaaaaa; font-size: 16px; margin-bottom: 25px; }\n    .close-btn { font-size: 14px; color: #666; text-decoration: underline; cursor: pointer; }\n  </style>\n</head>\n<body>\n  <div class=\"card\">\n    <h1>✓ Subscription Verified!</h1>\n    <p>Your interests and schedule have been logged. You will receive your first digest soon.</p>\n    <div class=\"close-btn\" onclick=\"window.close()\">You can safely close this tab now.</div>\n  </div>\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -288,
+        576
+      ],
+      "id": "508f4280-65d7-4e65-8a50-170503ecfd43",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d2fd6ae5-0704-434d-bdd7-c0baca0f4891",
+              "name": "EMail",
+              "value": "={{ $json.query.email }}",
+              "type": "string"
+            },
+            {
+              "id": "c3f0c4c2-faf5-43aa-bfd0-739284716d3e",
+              "name": "Interests",
+              "value": "={{ $json.query.interests }}",
+              "type": "string"
+            },
+            {
+              "id": "b6a8eac8-eee0-4376-896b-2cefe7d76848",
+              "name": "Hours",
+              "value": "={{ $json.query.hours }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -720,
+        576
+      ],
+      "id": "667e791a-79d0-40d6-8582-488f53c6ce26",
+      "name": "User Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the current date and time\nconst currentDate = new Date();\n\nfor (const item of $input.all()) {\n  // Pull the hours string from the previous node data, default to 0 if missing, and parse to an integer\n  const hoursToAdd = parseInt(item.json.Hours || 0, 10);\n  \n  // Create a copy of the current date so we don't mutate the original baseline\n  const futureDate = new Date(currentDate.getTime());\n  \n  // Add the hours to the timestamp\n  futureDate.setHours(futureDate.getHours() + hoursToAdd);\n  \n  // Append the human-readable string formats to the outgoing data item\n  item.json.current_time = currentDate.toISOString();\n  item.json.scheduled_delivery_time = futureDate.toISOString();\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -512,
+        576
+      ],
+      "id": "04abdd94-fb0f-49ec-b2f9-88f71a0b7d71",
+      "name": "Get scheduled time"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "PersonaUserData",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "EMail",
+              "keyValue": "={{ $json.EMail }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        576
+      ],
+      "id": "91fcf924-db89-4335-b290-55cac77f25d5",
+      "name": "Get a row",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "Zo7WZV0HS67SxUOT",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f9a3ae99-19a3-4c91-b497-e659813f8bff",
+              "leftValue": "={{ $json.EMail }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        128,
+        576
+      ],
+      "id": "744e9053-2d9e-4040-9ff6-b3f16ce28818",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "PersonaUserData",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "Interests"
+            },
+            {
+              "fieldId": "timeInterval",
+              "fieldValue": "={{ $('User Data').item.json.Hours }}"
+            },
+            {
+              "fieldId": "nextTime",
+              "fieldValue": "={{ $('Get scheduled time').item.json.scheduled_delivery_time }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        368,
+        480
+      ],
+      "id": "494d3508-3fbd-40d9-a863-3d8415d7b497",
+      "name": "Update a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "Zo7WZV0HS67SxUOT",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash-lite-001",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -704,
+        240
+      ],
+      "id": "4316847f-fac1-49f5-9f9c-8c4faf91c547",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "wg8jXc05kWrmcvE7",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        []
+      ]
+    },
+    "Call 'HandleUserInfo'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmed to subscribe": {
+      "main": [
+        [
+          {
+            "node": "User Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "User Data": {
+      "main": [
+        [
+          {
+            "node": "Get scheduled time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get scheduled time": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a row": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Update a row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "29570c36-d8d1-42d7-bd11-8f38572aa9b6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"
+  },
+  "id": "oyzhv8voNM6OAj7S",
+  "tags": []
+}
