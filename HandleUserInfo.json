@@ -1,0 +1,215 @@
+{
+  "name": "HandleUserInfo",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "EMail"
+            },
+            {
+              "name": "Interests"
+            },
+            {
+              "name": "Hours",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "82e5fa76-889e-4b36-a3c5-f3a84964b32c",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cdcf7361-5b4f-4bb1-9949-50c153182763",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "54db06bb-bc6d-4052-8940-9abac6bd49a5",
+      "name": "Correct email ?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "41ec482d-d599-4245-a6e5-3aa83ae1c7a0",
+              "name": "output",
+              "value": "Thank you, you will receive a verification mail to confirm everything.\"",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1696,
+        -16
+      ],
+      "id": "64d78f90-8da9-4a8a-87f2-32dc06f58e46",
+      "name": "Success output"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "41ec482d-d599-4245-a6e5-3aa83ae1c7a0",
+              "name": "output",
+              "value": "The email was wrong, ask him again",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        96
+      ],
+      "id": "f2eb7963-5426-4d67-a4f0-2bda324ca6da",
+      "name": "Error output"
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const item of $input.all()) {\n  const email = item.json.EMail;\n  \n  // Basic RFC 5322 email validation regex\n  const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\n  \n  if (!emailRegex.test(email)) {\n    // If invalid, overwrite the output payload with a clear error message for the AI\n    return [{\n      json: {\n        error: true,\n        error_type: \"INVALID_EMAIL\",\n        message: `The provided email address '${email}' is syntactically invalid. Do not proceed to registration. Tell the user their email is bad and ask them to provide a valid one.`\n      }\n    }];\n  }\n  \n  // If valid, keep the status tracking clean\n  item.json.error = false;\n}\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e9307e0b-2179-4ec7-a66e-4b17a0ce771f",
+      "name": "Basic RFC 5322 email validation check"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('When Executed by Another Workflow').item.json.EMail }}",
+        "subject": "=Persona Newsletter verification",
+        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Confirm Your Persona Subscription</title>\n  <style>\n    body { font-family: Arial, sans-serif; background-color: #f4f6f8; color: #333333; margin: 0; padding: 40px 20px; }\n    .container { max-width: 500px; background: #ffffff; margin: 0 auto; padding: 30px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center; }\n    h1 { color: #1a73e8; font-size: 22px; margin-bottom: 20px; }\n    p { font-size: 15px; color: #4a5568; line-height: 1.6; margin-bottom: 25px; }\n    .btn { display: inline-block; padding: 12px 24px; background-color: #1a73e8; color: #ffffff !important; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; }\n    .footer { margin-top: 30px; font-size: 12px; color: #a0aec0; }\n  </style>\n</head>\n<body>\n\n  <div class=\"container\">\n    <h1>Verify Your Persona Account</h1>\n    <p>\n  Thanks for signing up! We received a request to register this email address for your personalized daily AI intelligence summaries.<br><br>\n  Do you want to receive a newsletter on these topics : <strong>{{ $json.Interests }}</strong>, every <strong>{{ $json.Hours }} hours</strong>? If this is correct, please click the button below to activate your automated schedule.\n</p>\n    \n    <a href=\"https://your-n8n-instance.com/webhook/verify-email?email={{ encodeURIComponent($json.email) }}\" class=\"btn\">\n      Confirm\n    </a>\n\n    <div class=\"footer\">\n      If you did not request this subscription, you can safely ignore this email.\n    </div>\n  </div>\n\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        -144
+      ],
+      "id": "6ed91ec6-d003-4136-82a0-af2fabc31760",
+      "name": "Send a message",
+      "webhookId": "3f6c6acf-91cd-45a4-ac10-7e89fc131a03",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "2xRvAcJFli7hSpVu",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "EMail": "almacinamos@gmail.com",
+          "Interests": "yoyo, games",
+          "Hours": "3"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Basic RFC 5322 email validation check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Correct email ?": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic RFC 5322 email validation check": {
+      "main": [
+        [
+          {
+            "node": "Correct email ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2604be57-15d5-4d31-a870-aab75774a11b",
+  "meta": {
+    "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"
+  },
+  "id": "MSrC9hghseKOwbNO",
+  "tags": []
+}
