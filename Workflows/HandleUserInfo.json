@@ -21,7 +21,7 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        -16,
+        -208,
         0
       ],
       "id": "82e5fa76-889e-4b36-a3c5-f3a84964b32c",
@@ -54,7 +54,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        416,
+        240,
         0
       ],
       "id": "54db06bb-bc6d-4052-8940-9abac6bd49a5",
@@ -77,7 +77,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1168,
+        1120,
         -160
       ],
       "id": "64d78f90-8da9-4a8a-87f2-32dc06f58e46",
@@ -100,20 +100,20 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        672,
-        160
+        496,
+        144
       ],
       "id": "f2eb7963-5426-4d67-a4f0-2bda324ca6da",
       "name": "Error output"
     },
     {
       "parameters": {
-        "jsCode": "for (const item of $input.all()) {\n  const email = item.json.EMail;\n  \n  // Basic RFC 5322 email validation regex\n  const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\n  \n  if (!emailRegex.test(email)) {\n    // If invalid, overwrite the output payload with a clear error message for the AI\n    return [{\n      json: {\n        error: true,\n        error_type: \"INVALID_EMAIL\",\n        message: `The provided email address '${email}' is syntactically invalid. Do not proceed to registration. Tell the user their email is bad and ask them to provide a valid one.`\n      }\n    }];\n  }\n  \n  // If valid, keep the status tracking clean\n  item.json.error = false;\n}\nreturn $input.all();"
+        "jsCode": "// 1. Grab the single incoming email directly from the trigger node\nconst email = $('When Executed by Another Workflow').first().json.EMail;\n\n// 2. Basic RFC 5322 email validation regex\nconst emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\n\n// 3. Handle the Invalid state cleanly\nif (!emailRegex.test(email)) {\n  return [{\n    json: {\n      error: true,\n      error_type: \"INVALID_EMAIL\",\n      message: `The provided email address '${email}' is syntactically invalid. Do not proceed to registration. Tell the user their email is bad and ask them to provide a valid one.`\n    }\n  }];\n}\n\n// 4. Handle the Valid state directly on the single incoming item\nconst item = $input.first().json;\nitem.error = false;\n\nreturn [$input.first()];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        208,
+        16,
         0
       ],
       "id": "e9307e0b-2179-4ec7-a66e-4b17a0ce771f",
@@ -123,7 +123,7 @@
       "parameters": {
         "sendTo": "={{ $('When Executed by Another Workflow').item.json.EMail }}",
         "subject": "=Persona Newsletter verification",
-        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Confirm Your Persona Subscription</title>\n  <style>\n    body { font-family: Arial, sans-serif; background-color: #f4f6f8; color: #333333; margin: 0; padding: 40px 20px; }\n    .container { max-width: 500px; background: #ffffff; margin: 0 auto; padding: 30px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center; }\n    h1 { color: #1a73e8; font-size: 22px; margin-bottom: 20px; }\n    p { font-size: 15px; color: #4a5568; line-height: 1.6; margin-bottom: 25px; }\n    .btn { display: inline-block; padding: 12px 24px; background-color: #1a73e8; color: #ffffff !important; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; }\n    .footer { margin-top: 30px; font-size: 12px; color: #a0aec0; }\n  </style>\n</head>\n<body>\n\n  <div class=\"container\">\n    <h1>Verify Your Persona Account</h1>\n    <p>\n  Thanks for signing up! We received a request to register this email address for your personalized daily AI intelligence summaries.<br><br>\n  Do you want to receive a newsletter on these topics : <strong>{{ $('When Executed by Another Workflow').item.json.Interests }}</strong>, every <strong>{{ $('When Executed by Another Workflow').item.json.Hours }} hours</strong>? If this is correct, please click the button below to activate your automated schedule.\n</p>\n    \n    <a href=\"{{ $json.link }}\" class=\"btn\">\n      Confirm Subscribe\n    </a>\n\n    <div class=\"footer\">\n      If you did not request this subscription, you can safely ignore this email.\n    </div>\n  </div>\n\n</body>\n</html>",
+        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Confirm Your Persona Subscription</title>\n  <style>\n    body { font-family: Arial, sans-serif; background-color: #f4f6f8; color: #333333; margin: 0; padding: 40px 20px; }\n    .container { max-width: 500px; background: #ffffff; margin: 0 auto; padding: 30px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center; }\n    h1 { color: #1a73e8; font-size: 22px; margin-bottom: 20px; }\n    p { font-size: 15px; color: #4a5568; line-height: 1.6; margin-bottom: 25px; }\n    .btn { display: inline-block; padding: 12px 24px; background-color: #1a73e8; color: #ffffff !important; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; }\n    .footer { margin-top: 30px; font-size: 12px; color: #a0aec0; line-height: 1.5; }\n    \n    /* Style for the unsubscribe link */\n    .unsub-link { color: #e53e3e; text-decoration: none; font-weight: 500; margin-top: 8px; display: inline-block; }\n    .unsub-link:hover { text-decoration: underline; }\n  </style>\n</head>\n<body>\n\n  <div class=\"container\">\n    <h1>Verify Your Persona Account</h1>\n    <p>\n      Thanks for signing up! We received a request to register this email address for your personalized daily AI intelligence summaries.<br><br>\n      Do you want to receive a newsletter on these topics : <strong>{{ $('When Executed by Another Workflow').item.json.Interests }}</strong>, every <strong>{{ $('When Executed by Another Workflow').item.json.Hours }} hours</strong>? If this is correct, please click the button below to activate your automated schedule.\n    </p>\n    \n    <a href=\"{{ $json.subscribe }}\" class=\"btn\">\n      Confirm Subscribe\n    </a>\n\n    <div class=\"footer\">\n      If you don't want to follow this news paper no more, click here.<br>\n      <a href=\"{{ $json.unsubscribe }}\" class=\"unsub-link\">Unsubscribe from Persona</a>\n    </div>\n  </div>\n\n</body>\n</html>",
         "options": {}
       },
       "type": "n8n-nodes-base.gmail",
@@ -148,8 +148,14 @@
           "assignments": [
             {
               "id": "c4918ed7-8a63-4379-ba25-b96b45a11861",
-              "name": "link",
-              "value": "=http://localhost:5678/webhook/subscribe-confirmation-persona?email={{ $('When Executed by Another Workflow').item.json.EMail }}&interests={{ $('When Executed by Another Workflow').item.json.Interests }}&hours={{ $('When Executed by Another Workflow').item.json.Hours }}",
+              "name": "subscribe",
+              "value": "=http://{{ $('Set Hostname').item.json.hostname }}/webhook/subscribe-confirmation-persona?email={{ $('When Executed by Another Workflow').item.json.EMail }}&interests={{ $('When Executed by Another Workflow').item.json.Interests }}&hours={{ $('When Executed by Another Workflow').item.json.Hours }}",
+              "type": "string"
+            },
+            {
+              "id": "0a885585-0241-43b8-a685-b60d88ed6eb8",
+              "name": "unsubscribe",
+              "value": "=http://{{ $('Set Hostname').item.json.hostname }}/webhook/unsubscribe-persona?email={{ $('When Executed by Another Workflow').item.json.EMail }}",
               "type": "string"
             }
           ]
@@ -159,11 +165,34 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        672,
+        704,
         -160
       ],
       "id": "31c91de7-aeb5-46d7-bdb9-e7c797cac11e",
-      "name": "Set Webhook link"
+      "name": "Set Webhook links"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f6a90999-01e2-4d33-9927-d4fc03c9f231",
+              "name": "hostname",
+              "value": "localhost:5678",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        496,
+        -160
+      ],
+      "id": "6fde965f-838d-49c8-b15c-57fcf1ca4f04",
+      "name": "Set Hostname"
     }
   ],
   "pinData": {
@@ -193,7 +222,7 @@
       "main": [
         [
           {
-            "node": "Set Webhook link",
+            "node": "Set Hostname",
             "type": "main",
             "index": 0
           }
@@ -229,11 +258,22 @@
         ]
       ]
     },
-    "Set Webhook link": {
+    "Set Webhook links": {
       "main": [
         [
           {
             "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Hostname": {
+      "main": [
+        [
+          {
+            "node": "Set Webhook links",
             "type": "main",
             "index": 0
           }
@@ -246,7 +286,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "aded4be0-c4b8-49a8-9d37-906c4b1ac75d",
+  "versionId": "b6d5a69c-c1a3-4b6d-a859-68606f375d0f",
   "meta": {
     "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"
   },

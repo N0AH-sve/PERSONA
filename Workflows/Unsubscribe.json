@@ -1,0 +1,105 @@
+{
+  "name": "Unsubscribe",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "unsubscribe-persona",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        -112
+      ],
+      "id": "02e57b8f-7048-4b81-88d8-f904d3a12445",
+      "name": "Unsubscribe",
+      "webhookId": "1bb0effe-1e96-444f-926c-5f3784638f58"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "PersonaUserData",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "EMail",
+              "condition": "eq",
+              "keyValue": "={{ $json.query.email }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        736,
+        -112
+      ],
+      "id": "fbf2b553-7448-44bf-956e-39b80c61c889",
+      "name": "Delete a row",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "Zo7WZV0HS67SxUOT",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Verification Complete</title>\n  <style>\n    body { font-family: Arial, sans-serif; text-align: center; padding: 60px 20px; background-color: #121212; color: #ffffff; }\n    .card { background: #1e1e1e; padding: 40px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.5); border: 1px solid #333; }\n    h1 { color: #2ecc71; margin-bottom: 15px; font-size: 26px; }\n    p { color: #aaaaaa; font-size: 16px; margin-bottom: 25px; }\n    .close-btn { font-size: 14px; color: #666; text-decoration: underline; cursor: pointer; }\n  </style>\n</head>\n<body>\n  <div class=\"card\">\n    <h1>✓ Subscription Removed successefully!</h1>\n    <p>Have a great continuation and come back whenever.</p>\n    <div class=\"close-btn\" onclick=\"window.close()\">You can safely close this tab now.</div>\n  </div>\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        992,
+        -112
+      ],
+      "id": "41b061a6-200c-43cc-a183-33cdd361104e",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Unsubscribe": {
+      "main": [
+        [
+          {
+            "node": "Delete a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete a row": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "aec96c1b-1f4c-4ff8-b189-492ebc301572",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"
+  },
+  "id": "l2Ot2jnJQMvcc0jV",
+  "tags": []
+}

@@ -1,71 +1,6 @@
 {
-  "name": "Chatbot subscriber",
+  "name": "ConfirmSubscribe",
   "nodes": [
-    {
-      "parameters": {
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
-      "typeVersion": 1.4,
-      "position": [
-        -272,
-        -160
-      ],
-      "id": "499082e9-7e6a-4bb0-bcde-cb3ca6ffd183",
-      "name": "When chat message received",
-      "webhookId": "ad760443-36ca-46c1-9670-56ad8276732f"
-    },
-    {
-      "parameters": {
-        "options": {
-          "systemMessage": "You are Persona, a news aggregator bot. Your job is to collect three things from the user: Email, Interests, and Preferred time range. If the user is missing any of these, ask them politely for the missing information. ONLY once you have all three, use the 'SaveUserToDatabase' tool once."
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 3.1,
-      "position": [
-        -64,
-        -160
-      ],
-      "id": "0585d482-0177-4016-bcc4-7a6533b46efe",
-      "name": "AI Agent"
-    },
-    {
-      "parameters": {
-        "model": "google/gemma-4-26b-a4b-it:free",
-        "options": {
-          "temperature": 0,
-          "topP": 0
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
-      "typeVersion": 1,
-      "position": [
-        -176,
-        80
-      ],
-      "id": "bbb41bf6-867a-4246-8b5c-423dfd687e2f",
-      "name": "OpenRouter Chat Model",
-      "credentials": {
-        "openRouterApi": {
-          "id": "2KeMCfhb5q2Z1laC",
-          "name": "OpenRouter account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "contextWindowLength": 7
-      },
-      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
-      "typeVersion": 1.4,
-      "position": [
-        -16,
-        160
-      ],
-      "id": "750914db-63f7-42a9-93bd-54c3aef4a424",
-      "name": "Simple Memory"
-    },
     {
       "parameters": {
         "tableId": "PersonaUserData",
@@ -93,10 +28,10 @@
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
       "position": [
-        368,
-        656
+        -240,
+        80
       ],
-      "id": "db353142-677b-4895-9159-a6777a840a5f",
+      "id": "5a6ac251-2beb-4edc-be25-ae19000c0368",
       "name": "Create a row",
       "credentials": {
         "supabaseApi": {
@@ -104,68 +39,6 @@
           "name": "Supabase account"
         }
       }
-    },
-    {
-      "parameters": {
-        "workflowId": {
-          "__rl": true,
-          "value": "MSrC9hghseKOwbNO",
-          "mode": "list",
-          "cachedResultUrl": "/workflow/MSrC9hghseKOwbNO",
-          "cachedResultName": "HandleUserInfo"
-        },
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "Hours": "={{ $fromAI('Hours', `Convert any timeframe into hours`, 'number') }}",
-            "EMail": "={{ $fromAI('EMail', `Correct EMail format, where we will send the verification and the newsletter`, 'string') }}",
-            "Interests": "={{ $fromAI('Interests', `exmaple \"food, animals, gaming\"`, 'string') }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "EMail",
-              "displayName": "EMail",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string",
-              "removed": false
-            },
-            {
-              "id": "Interests",
-              "displayName": "Interests",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string",
-              "removed": false
-            },
-            {
-              "id": "Hours",
-              "displayName": "Hours",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "number",
-              "removed": false
-            }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
-      "typeVersion": 2.2,
-      "position": [
-        176,
-        48
-      ],
-      "id": "0b90e240-3e88-43bd-a87a-2c780a51b1f0",
-      "name": "Call 'HandleUserInfo'"
     },
     {
       "parameters": {
@@ -178,10 +51,10 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -928,
-        576
+        -1568,
+        0
       ],
-      "id": "0897b16c-2d37-4e4c-b208-f572dc2d28dd",
+      "id": "2626cfa4-8c3e-41eb-9ccb-6fa3ea279b56",
       "name": "Confirmed to subscribe",
       "webhookId": "1bb0effe-1e96-444f-926c-5f3784638f58"
     },
@@ -194,10 +67,10 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        -288,
-        576
+        -896,
+        0
       ],
-      "id": "508f4280-65d7-4e65-8a50-170503ecfd43",
+      "id": "8f4a4b1c-d257-4d84-bb1d-f614257daceb",
       "name": "Respond to Webhook"
     },
     {
@@ -229,10 +102,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -720,
-        576
+        -1328,
+        0
       ],
-      "id": "667e791a-79d0-40d6-8582-488f53c6ce26",
+      "id": "84db515e-c44c-49d9-a286-e96a7e2cd202",
       "name": "User Data"
     },
     {
@@ -242,10 +115,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -512,
-        576
+        -1120,
+        0
       ],
-      "id": "04abdd94-fb0f-49ec-b2f9-88f71a0b7d71",
+      "id": "e172a2b6-8c1c-4375-ac4a-ad58a7a1c961",
       "name": "Get scheduled time"
     },
     {
@@ -264,10 +137,10 @@
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
       "position": [
-        -80,
-        576
+        -688,
+        0
       ],
-      "id": "91fcf924-db89-4335-b290-55cac77f25d5",
+      "id": "cf57a24a-8853-4c50-936a-4bce50d65582",
       "name": "Get a row",
       "alwaysOutputData": true,
       "credentials": {
@@ -305,10 +178,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        128,
-        576
+        -480,
+        0
       ],
-      "id": "744e9053-2d9e-4040-9ff6-b3f16ce28818",
+      "id": "cfa1abb6-dc59-461b-9691-b8a494353b63",
       "name": "If"
     },
     {
@@ -327,7 +200,8 @@
         "fieldsUi": {
           "fieldValues": [
             {
-              "fieldId": "Interests"
+              "fieldId": "Interests",
+              "fieldValue": "={{ $('User Data').item.json.Interests }}"
             },
             {
               "fieldId": "timeInterval",
@@ -343,10 +217,10 @@
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
       "position": [
-        368,
-        480
+        -240,
+        -96
       ],
-      "id": "494d3508-3fbd-40d9-a863-3d8415d7b497",
+      "id": "dc971245-8948-4f10-9298-86be2d373262",
       "name": "Update a row",
       "credentials": {
         "supabaseApi": {
@@ -354,84 +228,10 @@
           "name": "Supabase account"
         }
       }
-    },
-    {
-      "parameters": {
-        "modelName": "models/gemini-2.0-flash-lite-001",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
-      "typeVersion": 1.1,
-      "position": [
-        -704,
-        240
-      ],
-      "id": "4316847f-fac1-49f5-9f9c-8c4faf91c547",
-      "name": "Google Gemini Chat Model",
-      "credentials": {
-        "googlePalmApi": {
-          "id": "wg8jXc05kWrmcvE7",
-          "name": "Google Gemini(PaLM) Api account"
-        }
-      }
     }
   ],
   "pinData": {},
   "connections": {
-    "When chat message received": {
-      "main": [
-        [
-          {
-            "node": "AI Agent",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "OpenRouter Chat Model": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "AI Agent",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AI Agent": {
-      "main": [
-        []
-      ]
-    },
-    "Simple Memory": {
-      "ai_memory": [
-        [
-          {
-            "node": "AI Agent",
-            "type": "ai_memory",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Create a row": {
-      "main": [
-        []
-      ]
-    },
-    "Call 'HandleUserInfo'": {
-      "ai_tool": [
-        [
-          {
-            "node": "AI Agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Confirmed to subscribe": {
       "main": [
         [
@@ -504,11 +304,6 @@
           }
         ]
       ]
-    },
-    "Google Gemini Chat Model": {
-      "ai_languageModel": [
-        []
-      ]
     }
   },
   "active": true,
@@ -516,11 +311,10 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "29570c36-d8d1-42d7-bd11-8f38572aa9b6",
+  "versionId": "caf60d32-7857-4c17-86f7-849333b3e187",
   "meta": {
-    "templateCredsSetupCompleted": true,
     "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"
   },
-  "id": "oyzhv8voNM6OAj7S",
+  "id": "987qgRS0YRnmxCAN",
   "tags": []
 }
