@@ -51,8 +51,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -1568,
-        0
+        -768,
+        -384
       ],
       "id": "2626cfa4-8c3e-41eb-9ccb-6fa3ea279b56",
       "name": "Confirmed to subscribe",
@@ -67,8 +67,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        -896,
-        0
+        -128,
+        -384
       ],
       "id": "8f4a4b1c-d257-4d84-bb1d-f614257daceb",
       "name": "Respond to Webhook"
@@ -102,8 +102,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -1328,
-        0
+        -560,
+        -384
       ],
       "id": "84db515e-c44c-49d9-a286-e96a7e2cd202",
       "name": "User Data"
@@ -115,8 +115,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -1120,
-        0
+        -352,
+        -384
       ],
       "id": "e172a2b6-8c1c-4375-ac4a-ad58a7a1c961",
       "name": "Get scheduled time"
@@ -228,6 +228,38 @@
           "name": "Supabase account"
         }
       }
+    },
+    {
+      "parameters": {
+        "content": "## Detect user confirmation\nReact to when the user clicks the Confirmation button and take given data",
+        "height": 304,
+        "width": 1104,
+        "color": "#3C3E24"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1072,
+        -496
+      ],
+      "typeVersion": 1,
+      "id": "7be6eb9c-daa4-406c-8a01-b6f35588291a",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Store / Update user Data\nFrom given data, update / store the user data",
+        "height": 400,
+        "width": 1104,
+        "color": "#1D2E29"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1072,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "90ff4633-0235-469e-94a8-83781b34b9bd",
+      "name": "Sticky Note1"
     }
   ],
   "pinData": {},
@@ -311,7 +343,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "caf60d32-7857-4c17-86f7-849333b3e187",
+  "versionId": "22ecdd72-5d1e-46a0-a747-fee8af30a21e",
   "meta": {
     "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"
   },

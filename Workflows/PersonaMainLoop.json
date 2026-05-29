@@ -38,7 +38,7 @@
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
       "position": [
-        -144,
+        -176,
         -32
       ],
       "id": "78c4e347-87fe-4789-881f-9773d5528e7b",
@@ -57,7 +57,7 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        96,
+        128,
         -32
       ],
       "id": "2b6f668a-3c60-4392-ba05-4897e31eef38",
@@ -122,6 +122,38 @@
           "name": "Supabase account"
         }
       }
+    },
+    {
+      "parameters": {
+        "content": "## Acquire users\nGet the users illegible for newsletters",
+        "height": 304,
+        "width": 464,
+        "color": "#45354B"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -464,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "c3fabd0b-9349-44a0-b80f-efa6d50ef447",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Distribute newsletters\nSend newsletters to each users given and update their data",
+        "height": 304,
+        "width": 736,
+        "color": "#203E30"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        48,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "87e20b1c-8d18-4c60-b8a1-9c74b354d50f",
+      "name": "Sticky Note"
     }
   ],
   "pinData": {},
@@ -188,7 +220,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "3c2ced79-28d7-426e-8e39-37f6d49c6086",
+  "versionId": "f5c139f2-12bc-4c2d-a101-41a5c8d748a2",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"

@@ -54,7 +54,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        240,
+        208,
         0
       ],
       "id": "54db06bb-bc6d-4052-8940-9abac6bd49a5",
@@ -77,8 +77,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1120,
-        -160
+        1232,
+        -224
       ],
       "id": "64d78f90-8da9-4a8a-87f2-32dc06f58e46",
       "name": "Success output"
@@ -100,8 +100,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        496,
-        144
+        608,
+        208
       ],
       "id": "f2eb7963-5426-4d67-a4f0-2bda324ca6da",
       "name": "Error output"
@@ -113,7 +113,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        16,
+        0,
         0
       ],
       "id": "e9307e0b-2179-4ec7-a66e-4b17a0ce771f",
@@ -129,8 +129,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        912,
-        -160
+        1024,
+        -224
       ],
       "id": "6ed91ec6-d003-4136-82a0-af2fabc31760",
       "name": "Send a message",
@@ -165,8 +165,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        704,
-        -160
+        816,
+        -224
       ],
       "id": "31c91de7-aeb5-46d7-bdb9-e7c797cac11e",
       "name": "Set Webhook links"
@@ -188,11 +188,59 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        496,
-        -160
+        608,
+        -224
       ],
       "id": "6fde965f-838d-49c8-b15c-57fcf1ca4f04",
       "name": "Set Hostname"
+    },
+    {
+      "parameters": {
+        "content": "## Check email\nVerify if the mail is correct",
+        "height": 320,
+        "width": 832,
+        "color": "#28343D"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -416,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "ff7d2221-0a9a-442a-882a-f6190b64c717",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Send confirmation email\nSend the confirmation email to the user to proceed the subscription",
+        "height": 320,
+        "width": 976,
+        "color": "#3C3E24"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        480,
+        -352
+      ],
+      "typeVersion": 1,
+      "id": "ce834f6c-2cdc-4145-b930-8c3a6d721f31",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Handle error\nReturn error",
+        "height": 320,
+        "width": 368,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        480,
+        80
+      ],
+      "typeVersion": 1,
+      "id": "357aecc6-3b6a-4904-97ff-0358c2a11cdc",
+      "name": "Sticky Note2"
     }
   ],
   "pinData": {
@@ -286,7 +334,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "b6d5a69c-c1a3-4b6d-a859-68606f375d0f",
+  "versionId": "e6b6321b-acef-4840-bc43-633998c0b4ed",
   "meta": {
     "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"
   },

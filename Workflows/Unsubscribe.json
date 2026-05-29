@@ -63,6 +63,22 @@
       ],
       "id": "41b061a6-200c-43cc-a183-33cdd361104e",
       "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "content": "## Unsubscribe\nRemove all data from the data base based on the user",
+        "height": 320,
+        "width": 848,
+        "color": "#42252C"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        368,
+        -224
+      ],
+      "typeVersion": 1,
+      "id": "caa98718-1084-4608-a5fe-796283b2e7ac",
+      "name": "Sticky Note2"
     }
   ],
   "pinData": {},
@@ -95,7 +111,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "aec96c1b-1f4c-4ff8-b189-492ebc301572",
+  "versionId": "d8059c07-5ae6-4fc3-bb77-b55ed5ea82e4",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"

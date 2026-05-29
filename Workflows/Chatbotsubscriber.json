@@ -10,8 +10,8 @@
       "type": "@n8n/n8n-nodes-langchain.chatTrigger",
       "typeVersion": 1.4,
       "position": [
-        -272,
-        -160
+        -384,
+        -256
       ],
       "id": "499082e9-7e6a-4bb0-bcde-cb3ca6ffd183",
       "name": "When chat message received",
@@ -27,8 +27,8 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        -64,
-        -160
+        -128,
+        -256
       ],
       "id": "0585d482-0177-4016-bcc4-7a6533b46efe",
       "name": "AI Agent"
@@ -46,7 +46,7 @@
       "typeVersion": 1,
       "position": [
         -384,
-        80
+        112
       ],
       "id": "bbb41bf6-867a-4246-8b5c-423dfd687e2f",
       "name": "OpenRouter Chat Model",
@@ -56,19 +56,6 @@
           "name": "OpenRouter account"
         }
       }
-    },
-    {
-      "parameters": {
-        "contextWindowLength": 7
-      },
-      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
-      "typeVersion": 1.4,
-      "position": [
-        -16,
-        160
-      ],
-      "id": "750914db-63f7-42a9-93bd-54c3aef4a424",
-      "name": "Simple Memory"
     },
     {
       "parameters": {
@@ -127,7 +114,7 @@
       "typeVersion": 2.2,
       "position": [
         176,
-        48
+        112
       ],
       "id": "0b90e240-3e88-43bd-a87a-2c780a51b1f0",
       "name": "Call 'HandleUserInfo'"
@@ -141,7 +128,7 @@
       "typeVersion": 1.1,
       "position": [
         -208,
-        80
+        112
       ],
       "id": "4316847f-fac1-49f5-9f9c-8c4faf91c547",
       "name": "Google Gemini Chat Model",
@@ -151,6 +138,51 @@
           "name": "Google Gemini(PaLM) Api account"
         }
       }
+    },
+    {
+      "parameters": {
+        "content": "## Chat\nWhere the discussions happen",
+        "height": 304,
+        "width": 800,
+        "color": "#314247"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -480,
+        -384
+      ],
+      "typeVersion": 1,
+      "id": "22c5d99c-5c5d-4a2b-adc3-cff07a88389b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Tools\nTools for the AI to use",
+        "height": 304,
+        "width": 800,
+        "color": "#2F3323"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -480,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "9c3ca19b-3e52-4906-b608-3f738b040173",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 7
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -16,
+        112
+      ],
+      "id": "750914db-63f7-42a9-93bd-54c3aef4a424",
+      "name": "Simple Memory"
     }
   ],
   "pinData": {},
@@ -182,17 +214,6 @@
         []
       ]
     },
-    "Simple Memory": {
-      "ai_memory": [
-        [
-          {
-            "node": "AI Agent",
-            "type": "ai_memory",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Call 'HandleUserInfo'": {
       "ai_tool": [
         [
@@ -214,6 +235,17 @@
           }
         ]
       ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -221,7 +253,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "989eef78-0784-40ee-b891-df25d1bbe4d1",
+  "versionId": "ef249ca9-f1a3-4d32-bc14-ba83bb25af30",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"
