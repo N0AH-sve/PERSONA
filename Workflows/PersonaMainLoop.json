@@ -1,0 +1,198 @@
+{
+  "name": "PersonaMainLoop",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -368,
+        -32
+      ],
+      "id": "cd925a82-744e-4818-9dfc-851c1cad47e8",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "PersonaUserData",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "nextTime",
+              "condition": "lte",
+              "keyValue": "={{ new Date().toISOString().replace('Z', '') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        -32
+      ],
+      "id": "78c4e347-87fe-4789-881f-9773d5528e7b",
+      "name": "Get many rows",
+      "credentials": {
+        "supabaseApi": {
+          "id": "Zo7WZV0HS67SxUOT",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        96,
+        -32
+      ],
+      "id": "2b6f668a-3c60-4392-ba05-4897e31eef38",
+      "name": "Loop Over Users"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.EMail }}",
+        "subject": "=Persona Newsletter verification",
+        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Test Briefing</title>\n  <style>\n    body { font-family: sans-serif; background-color: #f7fafc; color: #2d3748; padding: 40px; text-align: center; }\n    .card { background: #ffffff; padding: 30px; border-radius: 8px; border: 1px solid #e2e8f0; display: inline-block; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }\n    h1 { margin: 0; color: #1a73e8; font-size: 24px; }\n  </style>\n</head>\n<body>\n\n<div class=\"card\">\n  <h1>Test ! Newsletter about {{ $json.Interests }}?</h1>\n</div>\n\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        -32
+      ],
+      "id": "a74a60e0-ec52-4b0c-a6eb-4fbae5a26669",
+      "name": "Placeholder Newsletter",
+      "webhookId": "3f6c6acf-91cd-45a4-ac10-7e89fc131a03",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "2xRvAcJFli7hSpVu",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "PersonaUserData",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Loop Over Users').item.json.id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "nextTime",
+              "fieldValue": "={{ new Date(Date.parse($('Loop Over Users').item.json.nextTime) + ($('Loop Over Users').item.json.timeInterval * 60 * 60 * 1000)).toISOString().replace('Z', '') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        608,
+        -32
+      ],
+      "id": "77288a61-359d-41a1-b95f-0435b2033354",
+      "name": "Update a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "Zo7WZV0HS67SxUOT",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Users": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Placeholder Newsletter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Placeholder Newsletter": {
+      "main": [
+        [
+          {
+            "node": "Update a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3c2ced79-28d7-426e-8e39-37f6d49c6086",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"
+  },
+  "id": "JyDWKICqQpDf9Cn1",
+  "tags": []
+}
