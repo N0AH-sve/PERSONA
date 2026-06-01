@@ -4,7 +4,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=From  {{ $json.chatInput }}, you have to reorganise the information.\n\n- Has to be clear and readble\n- Traduce in english if necessary\n- reorganise to have a common thread\n- The text have to be at least 1000 characters",
+        "text": "=From  {{ $json.chatInput }} and tavily pluggin, you have to reorganise the information.\n\n- Has to be clear and readble\n- Traduce in english if necessary\n- reorganise to have a common thread\n- The text have to be at least 1000 characters",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
@@ -24,7 +24,7 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
       "typeVersion": 1,
       "position": [
-        1648,
+        1744,
         1760
       ],
       "id": "1b6cf4ce-61b5-46e2-8126-dafde0695637",
@@ -41,7 +41,7 @@
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.3,
       "position": [
-        1792,
+        1840,
         1760
       ],
       "id": "8d8a97d5-7113-400e-bc24-a21e6a06d3dd",
@@ -55,8 +55,8 @@
       "type": "@tavily/n8n-nodes-tavily.tavilyTool",
       "typeVersion": 1,
       "position": [
-        1936,
-        1744
+        2080,
+        1664
       ],
       "id": "e9426b17-ddc2-4e99-b053-5a621c1e70bb",
       "name": "Search in Tavily",
@@ -70,18 +70,33 @@
     {
       "parameters": {
         "content": "## Web search\nuse tavily and open free llm to research about a subject",
-        "height": 448,
-        "width": 912,
+        "height": 1120,
+        "width": 1296,
         "color": "#6A6338"
       },
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        1344,
-        1440
+        1280,
+        1328
       ],
       "typeVersion": 1,
       "id": "40851ac9-6efe-478b-8552-4b0995bdfa82",
       "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=From {{ $json.output }} , you have to reorganise the information.\nCheck with wikipedia pluggin if the information is true",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1680,
+        2000
+      ],
+      "id": "d8c073f6-ad56-4ca1-9d6f-221ded19ea20",
+      "name": "AI Agent"
     },
     {
       "parameters": {
@@ -90,23 +105,89 @@
       "type": "@n8n/n8n-nodes-langchain.chatTrigger",
       "typeVersion": 1.4,
       "position": [
-        1424,
-        1536
+        1456,
+        1552
       ],
-      "id": "14a081fe-6f98-4ee4-a0af-fc0f7fb3373f",
+      "id": "47b5a5f3-ddfb-4807-9cd7-1bb193640104",
       "name": "When chat message received",
       "webhookId": "64b58105-2de4-4e31-9a41-ff32a3c99cf3"
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1648,
+        2208
+      ],
+      "id": "e9736721-0388-4d34-8268-f4fd914b542c",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "gytRWhWLBGtiYZUq",
+          "name": "OpenRouter account"
+        }
+      }
     },
     {
       "parameters": {},
       "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
       "typeVersion": 1,
       "position": [
-        2016,
-        1696
+        1936,
+        2208
       ],
-      "id": "33d03aa1-bc56-4f1f-88d3-df52e666e93c",
+      "id": "5852eecd-6204-4953-b723-bb227b107794",
       "name": "Wikipedia"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1792,
+        2208
+      ],
+      "id": "1f92a9e1-2e52-4854-9255-ee273a531f0a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=> You are the \"HTML Copywriter\" intelligence of the Persona automated newsletter system. Your goal is to turn raw, verified facts into a beautiful, engaging email newsletter. Use only {{ $json.output }} to work\n\n> Your tasks:\n> 1. Take the 3 verified news stories provided by the previous AI agent.\n> 2. Rewrite them into a smooth, professional, yet engaging newsletter. \n> 3. The tone must be smart, witty, and easy to read.\n\n> Technical Requirements:\n> - You must generate the output directly in clean HTML format (use <h3> for titles, <p> for paragraphs, and <br> for spacing).\n> - Every story MUST include a hyperlink using the <a href=\"URL\">Read full article</a> tag, using the \"Source URL\" provided by the previous agent.\n> - Do not include `<html>`, `<head>`, or `<body>` tags. Start directly with the content.\n> - Make sure the output language matches the user's original language (if the input facts are in French, write the newsletter in French).\n```\n\n---\n\n### 💡 Why this works perfectly for your Epitech evaluation:\n* **Separation of Concerns:** The first AI focuses *only* on searching and validating facts (preventing hallucinations). The second AI focuses *only* on the style and HTML formatting.\n* **Token Saving:** By forcing AI 1 to output raw text blocks with no useless chit-chat, you save a lot of tokens for AI 2. \n* **GDPR Safety:** Notice that neither prompt asks the AI to touch or know the user's email address. The AIs only process the *topics*, keeping the personal data safely stored in your database (like Airtable) away from external LLM APIs.\n\n> Traduce it in english in every cases",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2192,
+        2000
+      ],
+      "id": "21266c3c-10fd-4227-a2e0-0bec559e228f",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        2192,
+        2176
+      ],
+      "id": "344c6b07-5da7-4f53-a88f-454944e027b7",
+      "name": "OpenRouter Chat Model2",
+      "credentials": {
+        "openRouterApi": {
+          "id": "gytRWhWLBGtiYZUq",
+          "name": "OpenRouter account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -144,6 +225,28 @@
         ]
       ]
     },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "When chat message received": {
       "main": [
         [
@@ -155,24 +258,57 @@
         ]
       ]
     },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Wikipedia": {
       "ai_tool": [
         [
           {
-            "node": "AI Agent1",
+            "node": "AI Agent",
             "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
             "index": 0
           }
         ]
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "27edfc61-41fe-4e91-914c-d28469dfa0f8",
+  "versionId": "ccaf7a6b-2577-480c-a463-d7171ac16a6e",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "def8c02123e312914fce2cbdadf3aeafeaa36479f3eb99e65f52efe776558957"
