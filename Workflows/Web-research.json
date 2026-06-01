@@ -4,14 +4,14 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=From  {{ $json.chatInput }}, you have to reorganise the information.\n\n- Has to be clear and readble\n- Traduce in english if necessary\n- reorganise to have a common thread",
+        "text": "=From  {{ $json.chatInput }}, you have to reorganise the information.\n\n- Has to be clear and readble\n- Traduce in english if necessary\n- reorganise to have a common thread\n- The text have to be at least 1000 characters",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
         1744,
-        1536
+        1552
       ],
       "id": "ebd27809-9e82-494c-86f0-d3271db3dd62",
       "name": "AI Agent1"
@@ -24,8 +24,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
       "typeVersion": 1,
       "position": [
-        1680,
-        1712
+        1648,
+        1760
       ],
       "id": "1b6cf4ce-61b5-46e2-8126-dafde0695637",
       "name": "OpenRouter Chat Model1",
@@ -41,8 +41,8 @@
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.3,
       "position": [
-        1840,
-        1712
+        1792,
+        1760
       ],
       "id": "8d8a97d5-7113-400e-bc24-a21e6a06d3dd",
       "name": "Simple Memory1"
@@ -55,8 +55,8 @@
       "type": "@tavily/n8n-nodes-tavily.tavilyTool",
       "typeVersion": 1,
       "position": [
-        2016,
-        1712
+        1936,
+        1744
       ],
       "id": "e9426b17-ddc2-4e99-b053-5a621c1e70bb",
       "name": "Search in Tavily",
@@ -70,18 +70,43 @@
     {
       "parameters": {
         "content": "## Web search\nuse tavily and open free llm to research about a subject",
-        "height": 432,
+        "height": 448,
         "width": 912,
-        "color": "#F6D32D"
+        "color": "#6A6338"
       },
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        1488,
+        1344,
         1440
       ],
       "typeVersion": 1,
       "id": "40851ac9-6efe-478b-8552-4b0995bdfa82",
       "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        1424,
+        1536
+      ],
+      "id": "14a081fe-6f98-4ee4-a0af-fc0f7fb3373f",
+      "name": "When chat message received",
+      "webhookId": "64b58105-2de4-4e31-9a41-ff32a3c99cf3"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        2016,
+        1696
+      ],
+      "id": "33d03aa1-bc56-4f1f-88d3-df52e666e93c",
+      "name": "Wikipedia"
     }
   ],
   "pinData": {},
@@ -118,6 +143,28 @@
           }
         ]
       ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -125,7 +172,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "e84c0f65-8cde-4d4c-b165-f35f733db782",
+  "versionId": "27edfc61-41fe-4e91-914c-d28469dfa0f8",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "def8c02123e312914fce2cbdadf3aeafeaa36479f3eb99e65f52efe776558957"
