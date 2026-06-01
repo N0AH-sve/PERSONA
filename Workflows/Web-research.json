@@ -1,0 +1,135 @@
+{
+  "name": "Unsubscribe",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=From  {{ $json.chatInput }}, you have to reorganise the information.\n\n- Has to be clear and readble\n- Traduce in english if necessary\n- reorganise to have a common thread",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1744,
+        1536
+      ],
+      "id": "ebd27809-9e82-494c-86f0-d3271db3dd62",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        1712
+      ],
+      "id": "1b6cf4ce-61b5-46e2-8126-dafde0695637",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "gytRWhWLBGtiYZUq",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1840,
+        1712
+      ],
+      "id": "8d8a97d5-7113-400e-bc24-a21e6a06d3dd",
+      "name": "Simple Memory1"
+    },
+    {
+      "parameters": {
+        "query": "=Search about {{ $json.chatInput }}\n\n- has to be recent as possible\n- check if its good",
+        "options": {}
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 1,
+      "position": [
+        2016,
+        1712
+      ],
+      "id": "e9426b17-ddc2-4e99-b053-5a621c1e70bb",
+      "name": "Search in Tavily",
+      "credentials": {
+        "tavilyApi": {
+          "id": "dqkIcqtiQJxvpmjJ",
+          "name": "Tavily account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Web search\nuse tavily and open free llm to research about a subject",
+        "height": 432,
+        "width": 912,
+        "color": "#F6D32D"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1488,
+        1440
+      ],
+      "typeVersion": 1,
+      "id": "40851ac9-6efe-478b-8552-4b0995bdfa82",
+      "name": "Sticky Note10"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search in Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e84c0f65-8cde-4d4c-b165-f35f733db782",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "def8c02123e312914fce2cbdadf3aeafeaa36479f3eb99e65f52efe776558957"
+  },
+  "id": "K8jtjVhB2TwRbYhI",
+  "tags": []
+}
