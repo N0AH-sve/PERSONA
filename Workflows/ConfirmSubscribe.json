@@ -28,7 +28,7 @@
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
       "position": [
-        -240,
+        -304,
         80
       ],
       "id": "5a6ac251-2beb-4edc-be25-ae19000c0368",
@@ -51,27 +51,12 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -768,
-        -384
+        -1680,
+        -480
       ],
       "id": "2626cfa4-8c3e-41eb-9ccb-6fa3ea279b56",
       "name": "Confirmed to subscribe",
       "webhookId": "1bb0effe-1e96-444f-926c-5f3784638f58"
-    },
-    {
-      "parameters": {
-        "respondWith": "text",
-        "responseBody": "<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Verification Complete</title>\n  <style>\n    body { font-family: Arial, sans-serif; text-align: center; padding: 60px 20px; background-color: #121212; color: #ffffff; }\n    .card { background: #1e1e1e; padding: 40px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.5); border: 1px solid #333; }\n    h1 { color: #2ecc71; margin-bottom: 15px; font-size: 26px; }\n    p { color: #aaaaaa; font-size: 16px; margin-bottom: 25px; }\n    .close-btn { font-size: 14px; color: #666; text-decoration: underline; cursor: pointer; }\n  </style>\n</head>\n<body>\n  <div class=\"card\">\n    <h1>✓ Subscription Verified!</h1>\n    <p>Your interests and schedule have been logged. You will receive your first digest soon.</p>\n    <div class=\"close-btn\" onclick=\"window.close()\">You can safely close this tab now.</div>\n  </div>\n</body>\n</html>",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
-      "position": [
-        -128,
-        -384
-      ],
-      "id": "8f4a4b1c-d257-4d84-bb1d-f614257daceb",
-      "name": "Respond to Webhook"
     },
     {
       "parameters": {
@@ -80,19 +65,19 @@
             {
               "id": "d2fd6ae5-0704-434d-bdd7-c0baca0f4891",
               "name": "EMail",
-              "value": "={{ $json.query.email }}",
+              "value": "={{ $('Confirmed to subscribe').item.json.query.email }}",
               "type": "string"
             },
             {
               "id": "c3f0c4c2-faf5-43aa-bfd0-739284716d3e",
               "name": "Interests",
-              "value": "={{ $json.query.interests }}",
+              "value": "={{ $('Confirmed to subscribe').item.json.query.interests }}",
               "type": "string"
             },
             {
               "id": "b6a8eac8-eee0-4376-896b-2cefe7d76848",
               "name": "Hours",
-              "value": "={{ $json.query.hours }}",
+              "value": "={{ $('Confirmed to subscribe').item.json.query.hours }}",
               "type": "number"
             }
           ]
@@ -137,7 +122,7 @@
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
       "position": [
-        -688,
+        -752,
         0
       ],
       "id": "cf57a24a-8853-4c50-936a-4bce50d65582",
@@ -178,7 +163,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        -480,
+        -544,
         0
       ],
       "id": "cfa1abb6-dc59-461b-9691-b8a494353b63",
@@ -217,7 +202,7 @@
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
       "position": [
-        -240,
+        -304,
         -96
       ],
       "id": "dc971245-8948-4f10-9298-86be2d373262",
@@ -233,12 +218,12 @@
       "parameters": {
         "content": "## Detect user confirmation\nReact to when the user clicks the Confirmation button and take given data",
         "height": 304,
-        "width": 1104,
+        "width": 656,
         "color": "#3C3E24"
       },
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        -1072,
+        -624,
         -496
       ],
       "typeVersion": 1,
@@ -249,17 +234,174 @@
       "parameters": {
         "content": "## Store / Update user Data\nFrom given data, update / store the user data",
         "height": 400,
-        "width": 1104,
+        "width": 1136,
         "color": "#1D2E29"
       },
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        -1072,
+        -1200,
         -144
       ],
       "typeVersion": 1,
       "id": "90ff4633-0235-469e-94a8-83781b34b9bd",
       "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "Tokens",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "EMail",
+              "keyValue": "={{ $json.query.email }}"
+            },
+            {
+              "keyName": "id",
+              "keyValue": "={{ $json.query.tokenID }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -1328,
+        -480
+      ],
+      "id": "a7b7eaac-0c73-49ca-9795-4a2517580e94",
+      "name": "Get token",
+      "alwaysOutputData": true,
+      "notesInFlow": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "Zo7WZV0HS67SxUOT",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Verify Request\nWebhook trigger could be malicious",
+        "height": 400,
+        "width": 1120,
+        "color": "#28343D"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1808,
+        -592
+      ],
+      "typeVersion": 1,
+      "id": "538c4e7f-3417-4f59-88a9-9c41c022c92f",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Verification Complete</title>\n  <style>\n    body { font-family: Arial, sans-serif; text-align: center; padding: 60px 20px; background-color: #121212; color: #ffffff; }\n    .card { background: #1e1e1e; padding: 40px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.5); border: 1px solid #333; }\n    h1 { color: #2ecc71; margin-bottom: 15px; font-size: 26px; }\n    p { color: #aaaaaa; font-size: 16px; margin-bottom: 25px; }\n    .close-btn { font-size: 14px; color: #666; text-decoration: underline; cursor: pointer; }\n  </style>\n</head>\n<body>\n  <div class=\"card\">\n    <h1>✓ Subscription Verified!</h1>\n    <p>Your interests and schedule have been logged. You will receive your first digest soon.</p>\n    <div class=\"close-btn\" onclick=\"window.close()\">You can safely close this tab now.</div>\n  </div>\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -128,
+        -384
+      ],
+      "id": "8f4a4b1c-d257-4d84-bb1d-f614257daceb",
+      "name": "Confirmation Succeeded"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Access Denied</title>\n  <style>\n    body { font-family: Arial, sans-serif; text-align: center; padding: 60px 20px; background-color: #121212; color: #ffffff; }\n    .card { background: #1e1e1e; padding: 40px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.5); border: 1px solid #333; }\n    h1 { color: #e74c3c; margin-bottom: 15px; font-size: 26px; }\n    p { color: #aaaaaa; font-size: 16px; margin-bottom: 25px; }\n    .close-btn { font-size: 14px; color: #666; text-decoration: underline; cursor: pointer; }\n  </style>\n</head>\n<body>\n  <div class=\"card\">\n    <h1>✕ You are not authorized</h1>\n    <p>You do not have the necessary permissions to access this page.</p>\n    <div class=\"close-btn\" onclick=\"window.close()\">You can safely close this tab now.</div>\n  </div>\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -912,
+        -352
+      ],
+      "id": "b09f564b-6e84-406e-84e4-c7c52efc5fb4",
+      "name": "No authorisation"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "52c3f6b7-5554-4125-8baf-9f73451b9a61",
+              "leftValue": "={{ $json.token }}",
+              "rightValue": "={{ $('Confirmed to subscribe').item.json.query.token }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1120,
+        -480
+      ],
+      "id": "cafd7d39-06eb-44a6-83da-68e7ea6eb9ab",
+      "name": "Good token ?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "81884a40-007a-4584-96af-f81c28e65463",
+              "leftValue": "={{ $json.query.token }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "589a0583-5a31-4905-94aa-013f0c805dea",
+              "leftValue": "={{ $json.query.tokenID }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1504,
+        -368
+      ],
+      "id": "4f9933ed-b85e-4d2b-985e-c82c789873a7",
+      "name": "Queries exists ?"
     }
   ],
   "pinData": {},
@@ -268,18 +410,7 @@
       "main": [
         [
           {
-            "node": "User Data",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Respond to Webhook": {
-      "main": [
-        [
-          {
-            "node": "Get a row",
+            "node": "Queries exists ?",
             "type": "main",
             "index": 0
           }
@@ -301,7 +432,7 @@
       "main": [
         [
           {
-            "node": "Respond to Webhook",
+            "node": "Confirmation Succeeded",
             "type": "main",
             "index": 0
           }
@@ -336,6 +467,65 @@
           }
         ]
       ]
+    },
+    "Get token": {
+      "main": [
+        [
+          {
+            "node": "Good token ?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Confirmation Succeeded": {
+      "main": [
+        [
+          {
+            "node": "Get a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Good token ?": {
+      "main": [
+        [
+          {
+            "node": "User Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No authorisation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queries exists ?": {
+      "main": [
+        [
+          {
+            "node": "Get token",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No authorisation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -343,8 +533,9 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "22ecdd72-5d1e-46a0-a747-fee8af30a21e",
+  "versionId": "45928eb3-9e9c-4e0f-b9b1-ae99e50b48dd",
   "meta": {
+    "templateCredsSetupCompleted": true,
     "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"
   },
   "id": "987qgRS0YRnmxCAN",
