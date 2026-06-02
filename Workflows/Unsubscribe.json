@@ -36,7 +36,7 @@
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
       "position": [
-        736,
+        704,
         -112
       ],
       "id": "fbf2b553-7448-44bf-956e-39b80c61c889",
@@ -51,6 +51,56 @@
     },
     {
       "parameters": {
+        "content": "## Unsubscribe\nRemove all data from the data base based on the user",
+        "height": 368,
+        "width": 1008,
+        "color": "#42252C"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        368,
+        -240
+      ],
+      "typeVersion": 1,
+      "id": "caa98718-1084-4608-a5fe-796283b2e7ac",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1d950b89-5857-4a2a-9d62-68834a3c171e",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        928,
+        -112
+      ],
+      "id": "5497df0c-04b0-4548-a581-1d88eb35b50e",
+      "name": "Found data"
+    },
+    {
+      "parameters": {
         "respondWith": "text",
         "responseBody": "<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Verification Complete</title>\n  <style>\n    body { font-family: Arial, sans-serif; text-align: center; padding: 60px 20px; background-color: #121212; color: #ffffff; }\n    .card { background: #1e1e1e; padding: 40px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.5); border: 1px solid #333; }\n    h1 { color: #2ecc71; margin-bottom: 15px; font-size: 26px; }\n    p { color: #aaaaaa; font-size: 16px; margin-bottom: 25px; }\n    .close-btn { font-size: 14px; color: #666; text-decoration: underline; cursor: pointer; }\n  </style>\n</head>\n<body>\n  <div class=\"card\">\n    <h1>✓ Subscription Removed successefully!</h1>\n    <p>Have a great continuation and come back whenever.</p>\n    <div class=\"close-btn\" onclick=\"window.close()\">You can safely close this tab now.</div>\n  </div>\n</body>\n</html>",
         "options": {}
@@ -58,27 +108,26 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        992,
-        -112
+        1152,
+        -192
       ],
       "id": "41b061a6-200c-43cc-a183-33cdd361104e",
-      "name": "Respond to Webhook"
+      "name": "Success"
     },
     {
       "parameters": {
-        "content": "## Unsubscribe\nRemove all data from the data base based on the user",
-        "height": 320,
-        "width": 848,
-        "color": "#42252C"
+        "respondWith": "text",
+        "responseBody": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Access Denied</title>\n  <style>\n    body { font-family: Arial, sans-serif; text-align: center; padding: 60px 20px; background-color: #121212; color: #ffffff; }\n    .card { background: #1e1e1e; padding: 40px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.5); border: 1px solid #333; }\n    h1 { color: #e74c3c; margin-bottom: 15px; font-size: 26px; }\n    p { color: #aaaaaa; font-size: 16px; margin-bottom: 25px; }\n    .close-btn { font-size: 14px; color: #666; text-decoration: underline; cursor: pointer; }\n  </style>\n</head>\n<body>\n  <div class=\"card\">\n    <h1>X No user found</h1>\n    <p>Either you were already unsibscribed or not subscribed at all.</p>\n    <div class=\"close-btn\" onclick=\"window.close()\">You can safely close this tab now.</div>\n  </div>\n</body>\n</html>",
+        "options": {}
       },
-      "type": "n8n-nodes-base.stickyNote",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
       "position": [
-        368,
-        -224
+        1152,
+        -48
       ],
-      "typeVersion": 1,
-      "id": "caa98718-1084-4608-a5fe-796283b2e7ac",
-      "name": "Sticky Note2"
+      "id": "05f93fae-f8d5-4ed6-a81c-2f3d58e86a0b",
+      "name": "Error"
     }
   ],
   "pinData": {},
@@ -98,7 +147,25 @@
       "main": [
         [
           {
-            "node": "Respond to Webhook",
+            "node": "Found data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Found data": {
+      "main": [
+        [
+          {
+            "node": "Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error",
             "type": "main",
             "index": 0
           }
@@ -111,7 +178,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "d8059c07-5ae6-4fc3-bb77-b55ed5ea82e4",
+  "versionId": "0db7ad51-8a23-48e4-9f59-142ac7030ace",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"

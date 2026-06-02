@@ -8,15 +8,15 @@
           "fieldValues": [
             {
               "fieldId": "EMail",
-              "fieldValue": "={{ $('Confirmed to subscribe').item.json.query.email }}"
+              "fieldValue": "={{ $('When Executed by Another Workflow').item.json.EMail }}"
             },
             {
               "fieldId": "Interests",
-              "fieldValue": "={{ $('Confirmed to subscribe').item.json.query.interests }}"
+              "fieldValue": "={{ $('When Executed by Another Workflow').item.json.Interests }}"
             },
             {
               "fieldId": "timeInterval",
-              "fieldValue": "={{ $('Confirmed to subscribe').item.json.query.hours }}"
+              "fieldValue": "={{ $('When Executed by Another Workflow').item.json.Hours }}"
             },
             {
               "fieldId": "nextTime",
@@ -28,8 +28,8 @@
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
       "position": [
-        -304,
-        80
+        -624,
+        192
       ],
       "id": "5a6ac251-2beb-4edc-be25-ae19000c0368",
       "name": "Create a row",
@@ -42,79 +42,13 @@
     },
     {
       "parameters": {
-        "path": "subscribe-confirmation-persona",
-        "responseMode": "responseNode",
-        "options": {
-          "rawBody": true
-        }
-      },
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2.1,
-      "position": [
-        -1680,
-        -480
-      ],
-      "id": "2626cfa4-8c3e-41eb-9ccb-6fa3ea279b56",
-      "name": "Confirmed to subscribe",
-      "webhookId": "1bb0effe-1e96-444f-926c-5f3784638f58"
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "d2fd6ae5-0704-434d-bdd7-c0baca0f4891",
-              "name": "EMail",
-              "value": "={{ $('Confirmed to subscribe').item.json.query.email }}",
-              "type": "string"
-            },
-            {
-              "id": "c3f0c4c2-faf5-43aa-bfd0-739284716d3e",
-              "name": "Interests",
-              "value": "={{ $('Confirmed to subscribe').item.json.query.interests }}",
-              "type": "string"
-            },
-            {
-              "id": "b6a8eac8-eee0-4376-896b-2cefe7d76848",
-              "name": "Hours",
-              "value": "={{ $('Confirmed to subscribe').item.json.query.hours }}",
-              "type": "number"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        -560,
-        -384
-      ],
-      "id": "84db515e-c44c-49d9-a286-e96a7e2cd202",
-      "name": "User Data"
-    },
-    {
-      "parameters": {
-        "jsCode": "// Get the current date and time\nconst currentDate = new Date();\n\nfor (const item of $input.all()) {\n  // Pull the hours string from the previous node data, default to 0 if missing, and parse to an integer\n  const hoursToAdd = parseInt(item.json.Hours || 0, 10);\n  \n  // Create a copy of the current date so we don't mutate the original baseline\n  const futureDate = new Date(currentDate.getTime());\n  \n  // Add the hours to the timestamp\n  futureDate.setHours(futureDate.getHours() + hoursToAdd);\n  \n  // Append the human-readable string formats to the outgoing data item\n  item.json.current_time = currentDate.toISOString();\n  item.json.scheduled_delivery_time = futureDate.toISOString();\n}\n\nreturn $input.all();"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        -352,
-        -384
-      ],
-      "id": "e172a2b6-8c1c-4375-ac4a-ad58a7a1c961",
-      "name": "Get scheduled time"
-    },
-    {
-      "parameters": {
         "operation": "get",
         "tableId": "PersonaUserData",
         "filters": {
           "conditions": [
             {
               "keyName": "EMail",
-              "keyValue": "={{ $json.EMail }}"
+              "keyValue": "={{ $('When Executed by Another Workflow').item.json.EMail }}"
             }
           ]
         }
@@ -122,8 +56,8 @@
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
       "position": [
-        -752,
-        0
+        -1072,
+        112
       ],
       "id": "cf57a24a-8853-4c50-936a-4bce50d65582",
       "name": "Get a row",
@@ -147,10 +81,10 @@
           "conditions": [
             {
               "id": "f9a3ae99-19a3-4c91-b497-e659813f8bff",
-              "leftValue": "={{ $json.EMail }}",
+              "leftValue": "={{ $json.id }}",
               "rightValue": "",
               "operator": {
-                "type": "string",
+                "type": "number",
                 "operation": "exists",
                 "singleValue": true
               }
@@ -163,8 +97,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        -544,
-        0
+        -864,
+        112
       ],
       "id": "cfa1abb6-dc59-461b-9691-b8a494353b63",
       "name": "If"
@@ -186,11 +120,11 @@
           "fieldValues": [
             {
               "fieldId": "Interests",
-              "fieldValue": "={{ $('User Data').item.json.Interests }}"
+              "fieldValue": "={{ $('When Executed by Another Workflow').item.json.Interests }}"
             },
             {
               "fieldId": "timeInterval",
-              "fieldValue": "={{ $('User Data').item.json.Hours }}"
+              "fieldValue": "={{ $('When Executed by Another Workflow').item.json.Hours }}"
             },
             {
               "fieldId": "nextTime",
@@ -202,8 +136,8 @@
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
       "position": [
-        -304,
-        -96
+        -624,
+        16
       ],
       "id": "dc971245-8948-4f10-9298-86be2d373262",
       "name": "Update a row",
@@ -216,31 +150,15 @@
     },
     {
       "parameters": {
-        "content": "## Detect user confirmation\nReact to when the user clicks the Confirmation button and take given data",
-        "height": 304,
-        "width": 656,
-        "color": "#3C3E24"
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "position": [
-        -624,
-        -496
-      ],
-      "typeVersion": 1,
-      "id": "7be6eb9c-daa4-406c-8a01-b6f35588291a",
-      "name": "Sticky Note"
-    },
-    {
-      "parameters": {
         "content": "## Store / Update user Data\nFrom given data, update / store the user data",
-        "height": 400,
+        "height": 560,
         "width": 1136,
         "color": "#1D2E29"
       },
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        -1200,
-        -144
+        -1504,
+        -128
       ],
       "typeVersion": 1,
       "id": "90ff4633-0235-469e-94a8-83781b34b9bd",
@@ -248,197 +166,313 @@
     },
     {
       "parameters": {
-        "operation": "get",
-        "tableId": "Tokens",
-        "filters": {
-          "conditions": [
+        "workflowInputs": {
+          "values": [
             {
-              "keyName": "EMail",
-              "keyValue": "={{ $json.query.email }}"
+              "name": "EMail"
             },
             {
-              "keyName": "id",
-              "keyValue": "={{ $json.query.tokenID }}"
+              "name": "Interests"
+            },
+            {
+              "name": "Hours",
+              "type": "number"
+            },
+            {
+              "name": "token"
+            },
+            {
+              "name": "id",
+              "type": "number"
             }
           ]
         }
       },
-      "type": "n8n-nodes-base.supabase",
-      "typeVersion": 1,
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
       "position": [
-        -1328,
-        -480
+        -1408,
+        -384
       ],
-      "id": "a7b7eaac-0c73-49ca-9795-4a2517580e94",
-      "name": "Get token",
-      "alwaysOutputData": true,
-      "notesInFlow": false,
+      "id": "cbdaf0af-d3e1-4d27-b7cd-6d791b9a7d9b",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "responseMode": "responseNode",
+        "limitWaitTime": true,
+        "resumeAmount": 10,
+        "resumeUnit": "minutes",
+        "options": {
+          "ignoreBots": false,
+          "rawBody": true
+        }
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -352,
+        -384
+      ],
+      "id": "47afd3c8-f74f-44d9-a421-4604226a4c7e",
+      "name": "Wait until confirmation",
+      "webhookId": "e816c459-6841-4947-a602-6a98be4f7555"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('When Executed by Another Workflow').item.json.EMail }}",
+        "subject": "=Persona Newsletter verification",
+        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Confirm Your Persona Subscription</title>\n  <style>\n    body { font-family: Arial, sans-serif; background-color: #f4f6f8; color: #333333; margin: 0; padding: 40px 20px; }\n    .container { max-width: 500px; background: #ffffff; margin: 0 auto; padding: 30px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center; }\n    h1 { color: #1a73e8; font-size: 22px; margin-bottom: 20px; }\n    p { font-size: 15px; color: #4a5568; line-height: 1.6; margin-bottom: 25px; }\n    .btn { display: inline-block; padding: 12px 24px; background-color: #1a73e8; color: #ffffff !important; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; }\n    .footer { margin-top: 30px; font-size: 12px; color: #a0aec0; line-height: 1.5; }\n    \n    /* Style for the unsubscribe link */\n    .unsub-link { color: #e53e3e; text-decoration: none; font-weight: 500; margin-top: 8px; display: inline-block; }\n    .unsub-link:hover { text-decoration: underline; }\n  </style>\n</head>\n<body>\n\n  <div class=\"container\">\n    <h1>Verify Your Persona Account</h1>\n    <p>\n      Thanks for signing up! We received a request to register this email address for your personalized daily AI intelligence summaries.<br><br>\n      Do you want to receive a newsletter on these topics : <strong>{{ $('When Executed by Another Workflow').item.json.Interests }}</strong>, every <strong>{{ $('When Executed by Another Workflow').item.json.Hours }} hours</strong>? If this is correct, please click the button below to activate your automated schedule.\n    </p>\n    \n    <a href=\"{{ $json.subscribeEncapsulator }}\" class=\"btn\">\n      Confirm Subscribe\n    </a>\n\n    <div class=\"footer\">\n      If you don't want to follow this news paper no more, click here.<br>\n      <a href=\"{{ $json.unsubscribe }}\" class=\"unsub-link\">Unsubscribe from Persona</a>\n    </div>\n  </div>\n\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -768,
+        -384
+      ],
+      "id": "7c8a655e-1a27-410f-817d-eeb984830e95",
+      "name": "Send a message",
+      "webhookId": "3f6c6acf-91cd-45a4-ac10-7e89fc131a03",
       "credentials": {
-        "supabaseApi": {
-          "id": "Zo7WZV0HS67SxUOT",
-          "name": "Supabase account"
+        "gmailOAuth2": {
+          "id": "2xRvAcJFli7hSpVu",
+          "name": "Gmail account"
         }
       }
     },
     {
       "parameters": {
-        "content": "## Verify Request\nWebhook trigger could be malicious",
-        "height": 400,
-        "width": 1120,
-        "color": "#28343D"
+        "content": "## Send confirmation email\nSend the confirmation email to the user to proceed the subscription",
+        "height": 320,
+        "width": 960,
+        "color": 6
       },
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        -1808,
-        -592
+        -1504,
+        -512
       ],
       "typeVersion": 1,
-      "id": "538c4e7f-3417-4f59-88a9-9c41c022c92f",
+      "id": "d7a8cfea-89df-4ebf-9bcb-df9809ffa3dc",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f6a90999-01e2-4d33-9927-d4fc03c9f231",
+              "name": "hostname",
+              "value": "localhost:5678",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1200,
+        -384
+      ],
+      "id": "a0483d93-dd84-4ba9-80f0-04a7f618e061",
+      "name": "Set Hostname"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c4918ed7-8a63-4379-ba25-b96b45a11861",
+              "name": "subscribeEncapsulator",
+              "value": "=http://{{ $json.hostname }}/webhook/persona-subscribe-encapsulator?trigger={{ $execution.resumeUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "0a885585-0241-43b8-a685-b60d88ed6eb8",
+              "name": "unsubscribe",
+              "value": "=http://{{ $json.hostname }}/webhook/unsubscribe-persona?email={{ $('When Executed by Another Workflow').item.json.EMail }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -976,
+        -384
+      ],
+      "id": "cb592d6b-4a00-45f1-9add-ef21b8bf3c9b",
+      "name": "Set Webhook links"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e83cb1d8-9438-4af3-9363-55b2368ad9f9",
+              "leftValue": "={{ $json.headers }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -144,
+        -384
+      ],
+      "id": "dadaffd3-9d15-4d74-93af-170e0d87bc1d",
+      "name": "Webhook intercepted"
+    },
+    {
+      "parameters": {
+        "content": "## Wait for response\n",
+        "height": 320,
+        "width": 832,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -480,
+        -512
+      ],
+      "typeVersion": 1,
+      "id": "76336733-04dd-4b5f-878b-8e58729de55e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the current date and time\nconst currentDate = new Date();\n\nfor (const item of $input.all()) {\n  // Pull the hours string from the previous node data, default to 0 if missing, and parse to an integer\n  const hoursToAdd = parseInt(item.json.Hours || 0, 10);\n  \n  // Create a copy of the current date so we don't mutate the original baseline\n  const futureDate = new Date(currentDate.getTime());\n  \n  // Add the hours to the timestamp\n  futureDate.setHours(futureDate.getHours() + hoursToAdd);\n  \n  // Append the human-readable string formats to the outgoing data item\n  item.json.current_time = currentDate.toISOString();\n  item.json.scheduled_delivery_time = futureDate.toISOString();\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        -400
+      ],
+      "id": "e172a2b6-8c1c-4375-ac4a-ad58a7a1c961",
+      "name": "Get scheduled time"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d788488a-7065-4161-b8d1-91854d2e6f66",
+              "name": "output",
+              "value": "The user didn't confirm.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        80,
+        16
+      ],
+      "id": "97460291-16c1-419d-9854-93419100fbd9",
+      "name": "Not confirmed output"
+    },
+    {
+      "parameters": {
+        "content": "## Output\nMessage to the parent workflow",
+        "height": 560,
+        "width": 672,
+        "color": "#55421C"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -320,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "cb55c7e6-1c13-46f1-819e-bf19be6d8a6c",
       "name": "Sticky Note2"
     },
     {
       "parameters": {
-        "respondWith": "text",
-        "responseBody": "<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Verification Complete</title>\n  <style>\n    body { font-family: Arial, sans-serif; text-align: center; padding: 60px 20px; background-color: #121212; color: #ffffff; }\n    .card { background: #1e1e1e; padding: 40px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.5); border: 1px solid #333; }\n    h1 { color: #2ecc71; margin-bottom: 15px; font-size: 26px; }\n    p { color: #aaaaaa; font-size: 16px; margin-bottom: 25px; }\n    .close-btn { font-size: 14px; color: #666; text-decoration: underline; cursor: pointer; }\n  </style>\n</head>\n<body>\n  <div class=\"card\">\n    <h1>✓ Subscription Verified!</h1>\n    <p>Your interests and schedule have been logged. You will receive your first digest soon.</p>\n    <div class=\"close-btn\" onclick=\"window.close()\">You can safely close this tab now.</div>\n  </div>\n</body>\n</html>",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
-      "position": [
-        -128,
-        -384
-      ],
-      "id": "8f4a4b1c-d257-4d84-bb1d-f614257daceb",
-      "name": "Confirmation Succeeded"
-    },
-    {
-      "parameters": {
-        "respondWith": "text",
-        "responseBody": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Access Denied</title>\n  <style>\n    body { font-family: Arial, sans-serif; text-align: center; padding: 60px 20px; background-color: #121212; color: #ffffff; }\n    .card { background: #1e1e1e; padding: 40px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.5); border: 1px solid #333; }\n    h1 { color: #e74c3c; margin-bottom: 15px; font-size: 26px; }\n    p { color: #aaaaaa; font-size: 16px; margin-bottom: 25px; }\n    .close-btn { font-size: 14px; color: #666; text-decoration: underline; cursor: pointer; }\n  </style>\n</head>\n<body>\n  <div class=\"card\">\n    <h1>✕ You are not authorized</h1>\n    <p>You do not have the necessary permissions to access this page.</p>\n    <div class=\"close-btn\" onclick=\"window.close()\">You can safely close this tab now.</div>\n  </div>\n</body>\n</html>",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
-      "position": [
-        -912,
-        -352
-      ],
-      "id": "b09f564b-6e84-406e-84e4-c7c52efc5fb4",
-      "name": "No authorisation"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
+        "assignments": {
+          "assignments": [
             {
-              "id": "52c3f6b7-5554-4125-8baf-9f73451b9a61",
-              "leftValue": "={{ $json.token }}",
-              "rightValue": "={{ $('Confirmed to subscribe').item.json.query.token }}",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
+              "id": "d788488a-7065-4161-b8d1-91854d2e6f66",
+              "name": "output",
+              "value": "Successfully created a new Persona user",
+              "type": "string"
             }
-          ],
-          "combinator": "and"
+          ]
         },
         "options": {}
       },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
       "position": [
-        -1120,
-        -480
+        80,
+        192
       ],
-      "id": "cafd7d39-06eb-44a6-83da-68e7ea6eb9ab",
-      "name": "Good token ?"
+      "id": "692ce159-c50b-491f-b495-e135c9380bc8",
+      "name": "Created user output"
     },
     {
       "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
+        "assignments": {
+          "assignments": [
             {
-              "id": "81884a40-007a-4584-96af-f81c28e65463",
-              "leftValue": "={{ $json.query.token }}",
-              "rightValue": "",
-              "operator": {
-                "type": "string",
-                "operation": "exists",
-                "singleValue": true
-              }
-            },
-            {
-              "id": "589a0583-5a31-4905-94aa-013f0c805dea",
-              "leftValue": "={{ $json.query.tokenID }}",
-              "rightValue": "",
-              "operator": {
-                "type": "string",
-                "operation": "exists",
-                "singleValue": true
-              }
+              "id": "d788488a-7065-4161-b8d1-91854d2e6f66",
+              "name": "output",
+              "value": "Successfully updated a user's data !",
+              "type": "string"
             }
-          ],
-          "combinator": "and"
+          ]
         },
         "options": {}
       },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
       "position": [
-        -1504,
-        -368
+        -144,
+        16
       ],
-      "id": "4f9933ed-b85e-4d2b-985e-c82c789873a7",
-      "name": "Queries exists ?"
+      "id": "30e8ddbc-9f02-495d-947d-f9b49e99b677",
+      "name": "Updated user output"
     }
   ],
-  "pinData": {},
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "EMail": "almacinamos@gmail.com",
+          "Interests": "one piece",
+          "Hours": 67,
+          "token": null,
+          "id": null
+        }
+      }
+    ]
+  },
   "connections": {
-    "Confirmed to subscribe": {
-      "main": [
-        [
-          {
-            "node": "Queries exists ?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "User Data": {
-      "main": [
-        [
-          {
-            "node": "Get scheduled time",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Get scheduled time": {
-      "main": [
-        [
-          {
-            "node": "Confirmation Succeeded",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Get a row": {
       "main": [
         [
@@ -468,19 +502,80 @@
         ]
       ]
     },
-    "Get token": {
+    "When Executed by Another Workflow": {
       "main": [
         [
           {
-            "node": "Good token ?",
+            "node": "Set Hostname",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait until confirmation": {
+      "main": [
+        [
+          {
+            "node": "Webhook intercepted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Wait until confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Hostname": {
+      "main": [
+        [
+          {
+            "node": "Set Webhook links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Webhook links": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook intercepted": {
+      "main": [
+        [
+          {
+            "node": "Get scheduled time",
             "type": "main",
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Not confirmed output",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Confirmation Succeeded": {
+    "Get scheduled time": {
       "main": [
         [
           {
@@ -491,36 +586,22 @@
         ]
       ]
     },
-    "Good token ?": {
+    "Update a row": {
       "main": [
         [
           {
-            "node": "User Data",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "No authorisation",
+            "node": "Updated user output",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Queries exists ?": {
+    "Create a row": {
       "main": [
         [
           {
-            "node": "Get token",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "No authorisation",
+            "node": "Created user output",
             "type": "main",
             "index": 0
           }
@@ -533,7 +614,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "45928eb3-9e9c-4e0f-b9b1-ae99e50b48dd",
+  "versionId": "ed0f7d76-0c9a-47f7-8968-44e373ee9278",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"

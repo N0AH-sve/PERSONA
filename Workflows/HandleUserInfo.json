@@ -67,29 +67,6 @@
             {
               "id": "41ec482d-d599-4245-a6e5-3aa83ae1c7a0",
               "name": "output",
-              "value": "Thank you, you will receive a verification mail to confirm everything.\"",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        1776,
-        -176
-      ],
-      "id": "64d78f90-8da9-4a8a-87f2-32dc06f58e46",
-      "name": "Success output"
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "41ec482d-d599-4245-a6e5-3aa83ae1c7a0",
-              "name": "output",
               "value": "The email was wrong, ask him again",
               "type": "string"
             }
@@ -100,8 +77,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        608,
-        208
+        576,
+        192
       ],
       "id": "f2eb7963-5426-4d67-a4f0-2bda324ca6da",
       "name": "Error output"
@@ -118,81 +95,6 @@
       ],
       "id": "e9307e0b-2179-4ec7-a66e-4b17a0ce771f",
       "name": "Basic RFC 5322 email validation check"
-    },
-    {
-      "parameters": {
-        "sendTo": "={{ $('When Executed by Another Workflow').item.json.EMail }}",
-        "subject": "=Persona Newsletter verification",
-        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Confirm Your Persona Subscription</title>\n  <style>\n    body { font-family: Arial, sans-serif; background-color: #f4f6f8; color: #333333; margin: 0; padding: 40px 20px; }\n    .container { max-width: 500px; background: #ffffff; margin: 0 auto; padding: 30px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center; }\n    h1 { color: #1a73e8; font-size: 22px; margin-bottom: 20px; }\n    p { font-size: 15px; color: #4a5568; line-height: 1.6; margin-bottom: 25px; }\n    .btn { display: inline-block; padding: 12px 24px; background-color: #1a73e8; color: #ffffff !important; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; }\n    .footer { margin-top: 30px; font-size: 12px; color: #a0aec0; line-height: 1.5; }\n    \n    /* Style for the unsubscribe link */\n    .unsub-link { color: #e53e3e; text-decoration: none; font-weight: 500; margin-top: 8px; display: inline-block; }\n    .unsub-link:hover { text-decoration: underline; }\n  </style>\n</head>\n<body>\n\n  <div class=\"container\">\n    <h1>Verify Your Persona Account</h1>\n    <p>\n      Thanks for signing up! We received a request to register this email address for your personalized daily AI intelligence summaries.<br><br>\n      Do you want to receive a newsletter on these topics : <strong>{{ $('When Executed by Another Workflow').item.json.Interests }}</strong>, every <strong>{{ $('When Executed by Another Workflow').item.json.Hours }} hours</strong>? If this is correct, please click the button below to activate your automated schedule.\n    </p>\n    \n    <a href=\"{{ $json.subscribe }}\" class=\"btn\">\n      Confirm Subscribe\n    </a>\n\n    <div class=\"footer\">\n      If you don't want to follow this news paper no more, click here.<br>\n      <a href=\"{{ $json.unsubscribe }}\" class=\"unsub-link\">Unsubscribe from Persona</a>\n    </div>\n  </div>\n\n</body>\n</html>",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.2,
-      "position": [
-        1488,
-        -176
-      ],
-      "id": "6ed91ec6-d003-4136-82a0-af2fabc31760",
-      "name": "Send a message",
-      "webhookId": "3f6c6acf-91cd-45a4-ac10-7e89fc131a03",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "2xRvAcJFli7hSpVu",
-          "name": "Gmail account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "c4918ed7-8a63-4379-ba25-b96b45a11861",
-              "name": "subscribe",
-              "value": "=http://{{ $('Set Hostname').item.json.hostname }}/webhook/subscribe-confirmation-persona?email={{ $('When Executed by Another Workflow').item.json.EMail }}&interests={{ $('When Executed by Another Workflow').item.json.Interests }}&hours={{ $('When Executed by Another Workflow').item.json.Hours }}&token={{ $('Create a row').item.json.token }}&tokenID={{ $('Create a row').item.json.id }}",
-              "type": "string"
-            },
-            {
-              "id": "0a885585-0241-43b8-a685-b60d88ed6eb8",
-              "name": "unsubscribe",
-              "value": "=http://{{ $('Set Hostname').item.json.hostname }}/webhook/unsubscribe-persona?email={{ $('When Executed by Another Workflow').item.json.EMail }}",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        1280,
-        -176
-      ],
-      "id": "31c91de7-aeb5-46d7-bdb9-e7c797cac11e",
-      "name": "Set Webhook links"
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "f6a90999-01e2-4d33-9927-d4fc03c9f231",
-              "name": "hostname",
-              "value": "localhost:5678",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        1072,
-        -176
-      ],
-      "id": "6fde965f-838d-49c8-b15c-57fcf1ca4f04",
-      "name": "Set Hostname"
     },
     {
       "parameters": {
@@ -214,12 +116,12 @@
       "parameters": {
         "content": "## Send confirmation email\nSend the confirmation email to the user to proceed the subscription",
         "height": 320,
-        "width": 672,
+        "width": 544,
         "color": "#3C3E24"
       },
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        992,
+        480,
         -304
       ],
       "typeVersion": 1,
@@ -230,7 +132,7 @@
       "parameters": {
         "content": "## Handle error\nReturn error",
         "height": 320,
-        "width": 368,
+        "width": 544,
         "color": 3
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -246,20 +148,19 @@
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "aJg7hmKcwnigbpkN",
+          "value": "987qgRS0YRnmxCAN",
           "mode": "list",
-          "cachedResultUrl": "/workflow/aJg7hmKcwnigbpkN",
-          "cachedResultName": "DeleteToken"
+          "cachedResultUrl": "/workflow/987qgRS0YRnmxCAN",
+          "cachedResultName": "ConfirmSubscribe"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
-            "EMail": "={{ $('When Executed by Another Workflow').item.json.EMail }}",
-            "TokenID": "={{ $json.id }}"
+            "Hours": "={{ $('When Executed by Another Workflow').item.json.Hours }}",
+            "EMail": "={{ $json.EMail }}",
+            "Interests": "={{ $('When Executed by Another Workflow').item.json.Interests }}"
           },
-          "matchingColumns": [
-            "EMail"
-          ],
+          "matchingColumns": [],
           "schema": [
             {
               "id": "EMail",
@@ -272,8 +173,18 @@
               "removed": false
             },
             {
-              "id": "TokenID",
-              "displayName": "TokenID",
+              "id": "Interests",
+              "displayName": "Interests",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Hours",
+              "displayName": "Hours",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -282,7 +193,7 @@
               "removed": false
             }
           ],
-          "attemptToConvertTypes": false,
+          "attemptToConvertTypes": true,
           "convertFieldsToString": true
         },
         "options": {
@@ -292,54 +203,34 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.3,
       "position": [
-        768,
+        576,
         -176
       ],
-      "id": "8f2213c9-f048-4f31-9ce8-9c62223e27fc",
-      "name": "Call 'DeleteToken'"
+      "id": "754f49ba-81f0-42a3-9e24-c2ceb9b39f96",
+      "name": "Call 'ConfirmSubscribe'"
     },
     {
       "parameters": {
-        "tableId": "Tokens",
-        "fieldsUi": {
-          "fieldValues": [
+        "assignments": {
+          "assignments": [
             {
-              "fieldId": "EMail",
-              "fieldValue": "={{ $('When Executed by Another Workflow').item.json.EMail }}"
+              "id": "41ec482d-d599-4245-a6e5-3aa83ae1c7a0",
+              "name": "output",
+              "value": "Thank you, you will receive a verification mail to confirm everything.\"",
+              "type": "string"
             }
           ]
-        }
+        },
+        "options": {}
       },
-      "type": "n8n-nodes-base.supabase",
-      "typeVersion": 1,
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
       "position": [
-        560,
+        784,
         -176
       ],
-      "id": "4ebbe2d6-225c-4245-bf8d-f7490c37711f",
-      "name": "Create a row",
-      "credentials": {
-        "supabaseApi": {
-          "id": "Zo7WZV0HS67SxUOT",
-          "name": "Supabase account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "content": "## Activate delete timer\nSecurity precautions \n",
-        "height": 320,
-        "width": 464,
-        "color": 6
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "position": [
-        480,
-        -304
-      ],
-      "typeVersion": 1,
-      "id": "884d3dad-3869-4772-82b9-3624c97f8353",
-      "name": "Sticky Note3"
+      "id": "64fc154d-4ce3-4ca3-9c9d-b159bf8f1f13",
+      "name": "Success output"
     }
   ],
   "pinData": {
@@ -369,7 +260,7 @@
       "main": [
         [
           {
-            "node": "Create a row",
+            "node": "Call 'ConfirmSubscribe'",
             "type": "main",
             "index": 0
           }
@@ -394,60 +285,11 @@
         ]
       ]
     },
-    "Send a message": {
+    "Call 'ConfirmSubscribe'": {
       "main": [
         [
           {
             "node": "Success output",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Set Webhook links": {
-      "main": [
-        [
-          {
-            "node": "Send a message",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Set Hostname": {
-      "main": [
-        [
-          {
-            "node": "Set Webhook links",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Success output": {
-      "main": [
-        []
-      ]
-    },
-    "Create a row": {
-      "main": [
-        [
-          {
-            "node": "Call 'DeleteToken'",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Call 'DeleteToken'": {
-      "main": [
-        [
-          {
-            "node": "Set Hostname",
             "type": "main",
             "index": 0
           }
@@ -460,7 +302,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "c41b4b0a-7417-44ba-ae49-8ba5295d5802",
+  "versionId": "19dac432-cd0a-48ea-9c0a-c4c4b8a0ba6f",
   "meta": {
     "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"
   },

@@ -1,0 +1,128 @@
+{
+  "name": "InterceptSubscribeTrigger",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "persona-subscribe-encapsulator",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -416,
+        -304
+      ],
+      "id": "1950ec50-4be2-488e-a415-5a196e8c3567",
+      "name": "Webhook",
+      "webhookId": "1487656a-6a1d-47b5-b0df-6e6781f322f6"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.query.trigger }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -192,
+        -304
+      ],
+      "id": "7dfbf134-2460-490e-9b0e-66696c6c7e69",
+      "name": "HTTP Request",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Access Denied</title>\n  <style>\n    body { font-family: Arial, sans-serif; text-align: center; padding: 60px 20px; background-color: #121212; color: #ffffff; }\n    .card { background: #1e1e1e; padding: 40px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.5); border: 1px solid #333; }\n    h1 { color: #e74c3c; margin-bottom: 15px; font-size: 26px; }\n    p { color: #aaaaaa; font-size: 16px; margin-bottom: 25px; }\n    .close-btn { font-size: 14px; color: #666; text-decoration: underline; cursor: pointer; }\n  </style>\n</head>\n<body>\n  <div class=\"card\">\n    <h1>✕ You are not authorized</h1>\n    <p>This confirmation is expired or wrong.</p>\n    <div class=\"close-btn\" onclick=\"window.close()\">You can safely close this tab now.</div>\n  </div>\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        96,
+        -224
+      ],
+      "id": "7d975fd6-d56b-4078-9688-0ab4e7332ffa",
+      "name": "Expired"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Verification Complete</title>\n  <style>\n    body { font-family: Arial, sans-serif; text-align: center; padding: 60px 20px; background-color: #121212; color: #ffffff; }\n    .card { background: #1e1e1e; padding: 40px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.5); border: 1px solid #333; }\n    h1 { color: #2ecc71; margin-bottom: 15px; font-size: 26px; }\n    p { color: #aaaaaa; font-size: 16px; margin-bottom: 25px; }\n    .close-btn { font-size: 14px; color: #666; text-decoration: underline; cursor: pointer; }\n  </style>\n</head>\n<body>\n  <div class=\"card\">\n    <h1>✓ Subscription Verified!</h1>\n    <p>Your interests and schedule have been logged. You will receive your first digest soon.</p>\n    <div class=\"close-btn\" onclick=\"window.close()\">You can safely close this tab now.</div>\n  </div>\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        96,
+        -400
+      ],
+      "id": "ec7270d0-15f0-4f0d-b33c-2f519bb097ac",
+      "name": "Confirmation Succeeded"
+    },
+    {
+      "parameters": {
+        "content": "## Output\nMessage to the parent workflow",
+        "height": 544,
+        "width": 928,
+        "color": "#32223E"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -560,
+        -512
+      ],
+      "typeVersion": 1,
+      "id": "c587d497-c05f-4783-b7e2-4d060a897eec",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Confirmation Succeeded",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Expired",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "63ac3abe-7375-418c-80ba-aacfb15be4c4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"
+  },
+  "id": "aJg7hmKcwnigbpkN",
+  "tags": []
+}
