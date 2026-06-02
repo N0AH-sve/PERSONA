@@ -223,7 +223,7 @@
       "parameters": {
         "sendTo": "={{ $('When Executed by Another Workflow').item.json.EMail }}",
         "subject": "=Persona Newsletter verification",
-        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Confirm Your Persona Subscription</title>\n  <style>\n    body { font-family: Arial, sans-serif; background-color: #f4f6f8; color: #333333; margin: 0; padding: 40px 20px; }\n    .container { max-width: 500px; background: #ffffff; margin: 0 auto; padding: 30px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center; }\n    h1 { color: #1a73e8; font-size: 22px; margin-bottom: 20px; }\n    p { font-size: 15px; color: #4a5568; line-height: 1.6; margin-bottom: 25px; }\n    .btn { display: inline-block; padding: 12px 24px; background-color: #1a73e8; color: #ffffff !important; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; }\n    .footer { margin-top: 30px; font-size: 12px; color: #a0aec0; line-height: 1.5; }\n    \n    /* Style for the unsubscribe link */\n    .unsub-link { color: #e53e3e; text-decoration: none; font-weight: 500; margin-top: 8px; display: inline-block; }\n    .unsub-link:hover { text-decoration: underline; }\n  </style>\n</head>\n<body>\n\n  <div class=\"container\">\n    <h1>Verify Your Persona Account</h1>\n    <p>\n      Thanks for signing up! We received a request to register this email address for your personalized daily AI intelligence summaries.<br><br>\n      Do you want to receive a newsletter on these topics : <strong>{{ $('When Executed by Another Workflow').item.json.Interests }}</strong>, every <strong>{{ $('When Executed by Another Workflow').item.json.Hours }} hours</strong>? If this is correct, please click the button below to activate your automated schedule.\n    </p>\n    \n    <a href=\"{{ $json.subscribeEncapsulator }}\" class=\"btn\">\n      Confirm Subscribe\n    </a>\n\n    <div class=\"footer\">\n      If you don't want to follow this news paper no more, click here.<br>\n      <a href=\"{{ $json.unsubscribe }}\" class=\"unsub-link\">Unsubscribe from Persona</a>\n    </div>\n  </div>\n\n</body>\n</html>",
+        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Confirm Your Persona Subscription</title>\n  <style>\n    body { font-family: Arial, sans-serif; background-color: #f4f6f8; color: #333333; margin: 0; padding: 40px 20px; }\n    .container { max-width: 500px; background: #ffffff; margin: 0 auto; padding: 30px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center; }\n    h1 { color: #1a73e8; font-size: 22px; margin-bottom: 20px; }\n    p { font-size: 15px; color: #4a5568; line-height: 1.6; margin-bottom: 25px; }\n    .btn { display: inline-block; padding: 12px 24px; background-color: #1a73e8; color: #ffffff !important; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; }\n    .footer { margin-top: 30px; font-size: 12px; color: #a0aec0; line-height: 1.5; }\n    \n    /* Style for the unsubscribe link */\n    .unsub-link { color: #e53e3e; text-decoration: none; font-weight: 500; margin-top: 8px; display: inline-block; }\n    .unsub-link:hover { text-decoration: underline; }\n  </style>\n</head>\n<body>\n\n  <div class=\"container\">\n    <h1>Verify Your Persona Account</h1>\n    <p>\n      Thanks for signing up! We received a request to register this email address for your personalized daily AI intelligence summaries.<br><br>\n      Do you want to receive a newsletter on these topics : <strong>{{ $('When Executed by Another Workflow').item.json.Interests }}</strong>, every <strong>{{ $('When Executed by Another Workflow').item.json.Hours }} hours</strong>? If this is correct, please click the button below to activate your automated schedule.\n    </p>\n    \n    <a href=\"{{ $json.subscribeEncapsulator }}\" class=\"btn\">\n      Confirm Subscribe\n    </a>\n  </div>\n\n</body>\n</html>",
         "options": {}
       },
       "type": "n8n-nodes-base.gmail",
@@ -289,12 +289,6 @@
               "id": "c4918ed7-8a63-4379-ba25-b96b45a11861",
               "name": "subscribeEncapsulator",
               "value": "=http://{{ $json.hostname }}/webhook/persona-subscribe-encapsulator?trigger={{ $execution.resumeUrl }}",
-              "type": "string"
-            },
-            {
-              "id": "0a885585-0241-43b8-a685-b60d88ed6eb8",
-              "name": "unsubscribe",
-              "value": "=http://{{ $json.hostname }}/webhook/unsubscribe-persona?email={{ $('When Executed by Another Workflow').item.json.EMail }}",
               "type": "string"
             }
           ]
@@ -614,7 +608,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "ed0f7d76-0c9a-47f7-8968-44e373ee9278",
+  "versionId": "81a0f418-b9c6-494b-b7ae-c47b6ff6e47f",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"

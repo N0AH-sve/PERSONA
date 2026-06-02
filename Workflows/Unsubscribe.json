@@ -26,9 +26,9 @@
         "filters": {
           "conditions": [
             {
-              "keyName": "EMail",
+              "keyName": "key",
               "condition": "eq",
-              "keyValue": "={{ $json.query.email }}"
+              "keyValue": "={{ $json.query.key }}"
             }
           ]
         }
@@ -178,7 +178,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "0db7ad51-8a23-48e4-9f59-142ac7030ace",
+  "versionId": "2ccf146f-bca8-41a6-853b-7db9139befb9",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"
