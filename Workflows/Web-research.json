@@ -1,173 +1,97 @@
 {
-  "name": "Unsubscribe",
   "nodes": [
     {
       "parameters": {
-        "promptType": "define",
-        "text": "=From  {{ $json.chatInput }} and tavily pluggin, you have to reorganise the information.\n\n- Has to be clear and readble\n- Traduce in english if necessary\n- reorganise to have a common thread\n- The text have to be at least 1000 characters",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "sources",
+              "value": "[   \"https://www.lemonde.fr/rss/une.xml\",   \"https://www.lemonde.fr/rss/une.xml\"  ]",
+              "type": "array"
+            }
+          ]
+        },
         "options": {}
       },
-      "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 3.1,
+      "id": "225a1946-03c5-43db-b237-befc01bae9df",
+      "name": "Set Sources",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
       "position": [
-        1744,
-        1552
-      ],
-      "id": "ebd27809-9e82-494c-86f0-d3271db3dd62",
-      "name": "AI Agent1"
+        3776,
+        4560
+      ]
     },
     {
       "parameters": {
-        "model": "openrouter/free",
+        "fieldToSplitOut": "sources",
         "options": {}
       },
-      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "id": "08ca6036-41c8-4ea8-88a8-29e58abbb9cc",
+      "name": "Split Sources",
+      "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        1744,
-        1760
-      ],
-      "id": "1b6cf4ce-61b5-46e2-8126-dafde0695637",
-      "name": "OpenRouter Chat Model1",
-      "credentials": {
-        "openRouterApi": {
-          "id": "gytRWhWLBGtiYZUq",
-          "name": "OpenRouter account"
-        }
-      }
-    },
-    {
-      "parameters": {},
-      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
-      "typeVersion": 1.3,
-      "position": [
-        1840,
-        1760
-      ],
-      "id": "8d8a97d5-7113-400e-bc24-a21e6a06d3dd",
-      "name": "Simple Memory1"
+        3968,
+        4560
+      ]
     },
     {
       "parameters": {
-        "query": "=Search about {{ $json.chatInput }}\n\n- has to be recent as possible\n- check if its good",
+        "url": "={{ $json.sources }}",
         "options": {}
       },
-      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
-      "typeVersion": 1,
+      "id": "431c84cb-3d83-4fd3-a51c-c34aa1d7fc7b",
+      "name": "Read RSS",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
       "position": [
-        2080,
-        1664
-      ],
-      "id": "e9426b17-ddc2-4e99-b053-5a621c1e70bb",
-      "name": "Search in Tavily",
-      "credentials": {
-        "tavilyApi": {
-          "id": "dqkIcqtiQJxvpmjJ",
-          "name": "Tavily account"
-        }
-      }
+        4176,
+        4560
+      ]
     },
     {
       "parameters": {
-        "content": "## Web search\nuse tavily and open free llm to research about a subject",
-        "height": 1120,
-        "width": 1296,
-        "color": "#6A6338"
+        "batchSize": 20,
+        "options": {}
       },
-      "type": "n8n-nodes-base.stickyNote",
+      "id": "394aa59c-f72d-4069-a626-3e26bdeecc86",
+      "name": "Batch",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
       "position": [
-        1280,
-        1328
-      ],
+        4368,
+        4560
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "\nconst unique = [];\nconst seen = new Set();\n\nitems.forEach(item => {\n\n  const title = item.json?.title || 'N/A';\n  const link = item.json?.link || '';\n  const pubDate = item.json?.pubDate || '';\n  const snippet = (item.json?.contentSnippet || item.json?.description || '').substring(0, 150);\n  \n  const key = title + '|' + link;\n\n  if (!seen.has(key) && link) {\n    seen.add(key);\n    \n    let source = 'unknown';\n    try {\n      source = new URL(link).hostname;\n    } catch (e) {\n      source = 'unknown';\n    }\n    \n    unique.push({\n      json: {\n        title: title,\n        link: link,\n        pubDate: pubDate,\n        snippet: snippet,\n        source: source\n      },\n      pairedItem: item.pairedItem\n    });\n  }\n});\n\nreturn unique.slice(0, 5);"
+      },
+      "id": "8e54d4f0-9b59-48b5-9637-d025d05dcdf4",
+      "name": "Filter & Limit",
+      "type": "n8n-nodes-base.function",
       "typeVersion": 1,
-      "id": "40851ac9-6efe-478b-8552-4b0995bdfa82",
-      "name": "Sticky Note10"
+      "position": [
+        4576,
+        4560
+      ]
     },
     {
       "parameters": {
         "promptType": "define",
-        "text": "=From {{ $json.output }} , you have to reorganise the information.\nCheck with wikipedia pluggin if the information is true",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 3.1,
-      "position": [
-        1680,
-        2000
-      ],
-      "id": "d8c073f6-ad56-4ca1-9d6f-221ded19ea20",
-      "name": "AI Agent"
-    },
-    {
-      "parameters": {
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
-      "typeVersion": 1.4,
-      "position": [
-        1456,
-        1552
-      ],
-      "id": "47b5a5f3-ddfb-4807-9cd7-1bb193640104",
-      "name": "When chat message received",
-      "webhookId": "64b58105-2de4-4e31-9a41-ff32a3c99cf3"
-    },
-    {
-      "parameters": {
-        "model": "openrouter/free",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
-      "typeVersion": 1,
-      "position": [
-        1648,
-        2208
-      ],
-      "id": "e9736721-0388-4d34-8268-f4fd914b542c",
-      "name": "OpenRouter Chat Model",
-      "credentials": {
-        "openRouterApi": {
-          "id": "gytRWhWLBGtiYZUq",
-          "name": "OpenRouter account"
-        }
-      }
-    },
-    {
-      "parameters": {},
-      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
-      "typeVersion": 1,
-      "position": [
-        1936,
-        2208
-      ],
-      "id": "5852eecd-6204-4953-b723-bb227b107794",
-      "name": "Wikipedia"
-    },
-    {
-      "parameters": {},
-      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
-      "typeVersion": 1.3,
-      "position": [
-        1792,
-        2208
-      ],
-      "id": "1f92a9e1-2e52-4854-9255-ee273a531f0a",
-      "name": "Simple Memory"
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "text": "=> You are the \"HTML Copywriter\" intelligence of the Persona automated newsletter system. Your goal is to turn raw, verified facts into a beautiful, engaging email newsletter. Use only {{ $json.output }} to work\n\n> Your tasks:\n> 1. Take the 3 verified news stories provided by the previous AI agent.\n> 2. Rewrite them into a smooth, professional, yet engaging newsletter. \n> 3. The tone must be smart, witty, and easy to read.\n\n> Technical Requirements:\n> - You must generate the output directly in clean HTML format (use <h3> for titles, <p> for paragraphs, and <br> for spacing).\n> - Every story MUST include a hyperlink using the <a href=\"URL\">Read full article</a> tag, using the \"Source URL\" provided by the previous agent.\n> - Do not include `<html>`, `<head>`, or `<body>` tags. Start directly with the content.\n> - Make sure the output language matches the user's original language (if the input facts are in French, write the newsletter in French).\n```\n\n---\n\n### 💡 Why this works perfectly for your Epitech evaluation:\n* **Separation of Concerns:** The first AI focuses *only* on searching and validating facts (preventing hallucinations). The second AI focuses *only* on the style and HTML formatting.\n* **Token Saving:** By forcing AI 1 to output raw text blocks with no useless chit-chat, you save a lot of tokens for AI 2. \n* **GDPR Safety:** Notice that neither prompt asks the AI to touch or know the user's email address. The AIs only process the *topics*, keeping the personal data safely stored in your database (like Airtable) away from external LLM APIs.\n\n> Traduce it in english in every cases",
+        "text": "=You are an expert journalism AI crafting personalized news summaries.\n\n### Your Task:\nCreate a compelling news summary tailored to the reader's interests.\n\n### Input Data:\n- User Interests: {{ $('When Executed by Another Workflow').item.json.interest }}\n- Article Title: {{ $json.title }}\n- Published Date: {{ $json.pubDate }}\n- Source: {{ $json.source }}\n- Content: {{ $json.snippet }}\n- Full Link: {{ $json.link }}\n\n### Your Output Format (IMPORTANT):\nWrite ONLY the article content in plain text. No HTML, no markdown, no extra formatting.\n\nStructure:\n1. **Compelling Headline** (relate to user interests if possible)\n2. **Why This Matters** (1-2 sentences connecting to user interests)\n3. **Key Points** (3-5 bullet points with the most important info)\n4. **Bottom Line** (1 sentence conclusion)\n\n### Rules:\n- Be concise but insightful\n- Use simple, professional language\n- Emphasize how this connects to the user's interests\n- If tangentially related, still provide value but note the connection\n- Do NOT include HTML tags\n- Do NOT include the source link\n\nNow create the article:",
         "batching": {}
       },
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        2192,
-        2000
+        4880,
+        4496
       ],
-      "id": "21266c3c-10fd-4227-a2e0-0bec559e228f",
-      "name": "Basic LLM Chain"
+      "id": "111717b2-ef5c-4aae-96f1-a86e000c2d1b",
+      "name": "Basic LLM Chain4"
     },
     {
       "parameters": {
@@ -177,142 +101,195 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
       "typeVersion": 1,
       "position": [
-        2192,
-        2176
+        4880,
+        4640
       ],
-      "id": "344c6b07-5da7-4f53-a88f-454944e027b7",
-      "name": "OpenRouter Chat Model2",
+      "id": "72f36ca9-ee91-4022-aab1-216f6e075289",
+      "name": "OpenRouter Chat Model6",
       "credentials": {
         "openRouterApi": {
           "id": "gytRWhWLBGtiYZUq",
           "name": "OpenRouter account"
         }
       }
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        5312,
+        4656
+      ],
+      "id": "e1e175de-3c48-4856-a8d2-9e8df434afd1",
+      "name": "OpenRouter Chat Model7",
+      "credentials": {
+        "openRouterApi": {
+          "id": "gytRWhWLBGtiYZUq",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert HTML email formatter for newsletters.\n\n### Your Task:\nTake the provided article text and format it as professional HTML for email.\n\n### Input:\n- User Interests: {{ $('When Executed by Another Workflow').item.json.interest }}\n- Article Text: {{ $json.text }}\n- Published Date: {{ $json.pubDate }}\n- Source Link: {{ $json.link }}\n- Source Name: {{ $json.source }}\n\n### Output Requirements:\nGenerate ONLY valid HTML (no markdown, no code blocks, no backticks).\nMake it mobile-responsive and professionally styled.\n\nStructure:\n- Clean header with newsletter title\n- User interest context\n- Formatted article content\n- Publication metadata\n- Call-to-action link to original source\n\n### HTML Template:\n\n<div style=\"font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;\">\n  <div style=\"background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; color: white; text-align: center; border-radius: 8px 8px 0 0;\">\n    <h1 style=\"margin: 0; font-size: 28px;\">📰 Your Personalized News</h1>\n    <p style=\"margin: 10px 0 0 0; font-size: 14px; opacity: 0.9;\">Based on your interests: <strong>{{ $('When Executed by Another Workflow').item.json.interest }}</strong></p>\n  </div>\n  \n  <div style=\"padding: 30px; background: #f9f9f9;\">\n    <p style=\"color: #666; font-size: 12px; margin-bottom: 20px;\">\n      Published: {{ $json.pubDate }} | Source: {{ $json.source }}\n    </p>\n    \n    <div style=\"background: white; padding: 20px; border-left: 4px solid #667eea; border-radius: 4px;\">\n      {{ $json.text }}\n    </div>\n  </div>\n  \n  <div style=\"padding: 20px 30px; background: #f9f9f9; text-align: center; border-top: 1px solid #e0e0e0;\">\n    <a href=\"{{ $json.link }}\" style=\"display: inline-block; background: #667eea; color: white; padding: 12px 30px; text-decoration: none; border-radius: 4px; font-weight: bold;\">\n      Read Full Article →\n    </a>\n  </div>\n  \n  <div style=\"padding: 20px 30px; background: #f0f0f0; font-size: 12px; color: #999; text-align: center; border-radius: 0 0 8px 8px;\">\n    <p style=\"margin: 0;\">This is a personalized summary. <a href=\"#\" style=\"color: #667eea; text-decoration: none;\">Adjust your preferences</a></p>\n  </div>\n</div>\n\n### Rules:\n- Generate ONLY HTML, no explanation\n- Make it visually appealing and professional\n- Ensure proper spacing and typography\n- Use inline CSS only (no external styles)\n- Test that all variables are properly included\n- Mobile-first design approach\n\nNow format the article as HTML:",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        5296,
+        4496
+      ],
+      "id": "49902649-43f5-44ba-995d-94ef3618b9f6",
+      "name": "Basic LLM Chain5"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "interest"
+            },
+            {
+              "name": "prenium",
+              "type": "boolean"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        3568,
+        4608
+      ],
+      "id": "a6052bdb-3051-4bf0-a6e0-ead6d2eed5a0",
+      "name": "When Executed by Another Workflow"
     }
   ],
-  "pinData": {},
   "connections": {
-    "OpenRouter Chat Model1": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "AI Agent1",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Simple Memory1": {
-      "ai_memory": [
-        [
-          {
-            "node": "AI Agent1",
-            "type": "ai_memory",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Search in Tavily": {
-      "ai_tool": [
-        [
-          {
-            "node": "AI Agent1",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AI Agent1": {
+    "Set Sources": {
       "main": [
         [
           {
-            "node": "AI Agent",
+            "node": "Split Sources",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "AI Agent": {
+    "Split Sources": {
       "main": [
         [
           {
-            "node": "Basic LLM Chain",
+            "node": "Batch",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "When chat message received": {
+    "Read RSS": {
       "main": [
         [
           {
-            "node": "AI Agent1",
+            "node": "Batch",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "OpenRouter Chat Model": {
+    "Batch": {
+      "main": [
+        [
+          {
+            "node": "Filter & Limit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read RSS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter & Limit": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain4": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model6": {
       "ai_languageModel": [
         [
           {
-            "node": "AI Agent",
+            "node": "Basic LLM Chain4",
             "type": "ai_languageModel",
             "index": 0
           }
         ]
       ]
     },
-    "Wikipedia": {
-      "ai_tool": [
-        [
-          {
-            "node": "AI Agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Simple Memory": {
-      "ai_memory": [
-        [
-          {
-            "node": "AI Agent",
-            "type": "ai_memory",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "OpenRouter Chat Model2": {
+    "OpenRouter Chat Model7": {
       "ai_languageModel": [
         [
           {
-            "node": "Basic LLM Chain",
+            "node": "Basic LLM Chain5",
             "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Set Sources",
+            "type": "main",
             "index": 0
           }
         ]
       ]
     }
   },
-  "active": true,
-  "settings": {
-    "executionOrder": "v1",
-    "binaryMode": "separate"
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "interest": "hamas, war",
+        "prenium": null
+      }
+    ]
   },
-  "versionId": "ccaf7a6b-2577-480c-a463-d7171ac16a6e",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "def8c02123e312914fce2cbdadf3aeafeaa36479f3eb99e65f52efe776558957"
-  },
-  "id": "K8jtjVhB2TwRbYhI",
-  "tags": []
+  }
 }
