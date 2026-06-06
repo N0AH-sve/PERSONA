@@ -152,7 +152,7 @@
       "parameters": {
         "content": "## Store / Update user Data\nFrom given data, update / store the user data",
         "height": 560,
-        "width": 1136,
+        "width": 1120,
         "color": "#1D2E29"
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -223,7 +223,7 @@
       "parameters": {
         "sendTo": "={{ $('When Executed by Another Workflow').item.json.EMail }}",
         "subject": "=Persona Newsletter verification",
-        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Confirm Your Persona Subscription</title>\n  <style>\n    body { font-family: Arial, sans-serif; background-color: #f4f6f8; color: #333333; margin: 0; padding: 40px 20px; }\n    .container { max-width: 500px; background: #ffffff; margin: 0 auto; padding: 30px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center; }\n    h1 { color: #1a73e8; font-size: 22px; margin-bottom: 20px; }\n    p { font-size: 15px; color: #4a5568; line-height: 1.6; margin-bottom: 25px; }\n    .btn { display: inline-block; padding: 12px 24px; background-color: #1a73e8; color: #ffffff !important; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; }\n    .footer { margin-top: 30px; font-size: 12px; color: #a0aec0; line-height: 1.5; }\n    \n    /* Style for the unsubscribe link */\n    .unsub-link { color: #e53e3e; text-decoration: none; font-weight: 500; margin-top: 8px; display: inline-block; }\n    .unsub-link:hover { text-decoration: underline; }\n  </style>\n</head>\n<body>\n\n  <div class=\"container\">\n    <h1>Verify Your Persona Account</h1>\n    <p>\n      Thanks for signing up! We received a request to register this email address for your personalized daily AI intelligence summaries.<br><br>\n      Do you want to receive a newsletter on these topics : <strong>{{ $('When Executed by Another Workflow').item.json.Interests }}</strong>, every <strong>{{ $('When Executed by Another Workflow').item.json.Hours }} hours</strong>? If this is correct, please click the button below to activate your automated schedule.\n    </p>\n    \n    <a href=\"{{ $json.subscribeEncapsulator }}\" class=\"btn\">\n      Confirm Subscribe\n    </a>\n  </div>\n\n</body>\n</html>",
+        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Confirm Your Persona Subscription</title>\n  <style>\n    body { font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif; background-color: #f4f6f8; color: #333333; margin: 0; padding: 40px 20px; }\n    .container { max-width: 500px; background: #ffffff; margin: 0 auto; padding: 30px; border-radius: 8px; border: 1px solid #e2e8f0; }\n    h1 { color: #2d3748; font-size: 22px; margin-bottom: 20px; text-align: center; }\n    p { font-size: 15px; color: #4a5568; line-height: 1.6; margin-bottom: 20px; }\n    .btn { display: block; width: fit-content; margin: 30px auto; padding: 12px 24px; background-color: #1a73e8; color: #ffffff !important; text-decoration: none; border-radius: 4px; font-weight: bold; }\n    .footer { margin-top: 30px; font-size: 12px; color: #718096; line-height: 1.5; border-top: 1px solid #f0f0f0; padding-top: 20px; }\n  </style>\n</head>\n<body>\n\n  <div class=\"container\">\n    <h1>Verify Your Persona Subscription</h1>\n    <p>\n      Hello! We received a request to activate a personalized daily briefing for this email address. \n    </p>\n    <p>\n      To ensure this was you, please confirm that you would like to receive automated AI-curated summaries on: <strong>{{ $('When Executed by Another Workflow').item.json.Interests }}</strong>, delivered every <strong>{{ $('When Executed by Another Workflow').item.json.Hours }} hours</strong>.\n    </p>\n    \n    <a href=\"{{ $json.subscribeEncapsulator }}\" class=\"btn\">\n      Confirm My Subscription\n    </a>\n\n    <div class=\"footer\">\n      <strong>Data Privacy & GDPR Notice:</strong><br>\n      We process your email address and interest preferences solely to provide the automated briefing service you have requested. We do not share or sell your data to third parties. By confirming your subscription, you consent to this processing. You can withdraw your consent, change your preferences, or request data deletion at any time via the link below.\n      <br><br>\n      If you did not request this service, please ignore this email; no subscription will be created and no further action will be taken.\n    </div>\n  </div>\n\n</body>\n</html>",
         "options": {}
       },
       "type": "n8n-nodes-base.gmail",
@@ -608,7 +608,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "81a0f418-b9c6-494b-b7ae-c47b6ff6e47f",
+  "versionId": "072d502e-24a4-441e-918b-28230a8d6224",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"

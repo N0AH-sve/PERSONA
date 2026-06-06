@@ -1,0 +1,471 @@
+{
+  "name": "Newsletter",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Act as a keyword generator. Topics: {{ $('When Executed by Another Workflow').item.json.interest }}.\n\nReturn between 20 and 50 unique, common, and relevant keywords, names from the topics.\n\nCRITICAL FORMATTING RULES:\n1. Output ONLY a raw JSON array of strings (e.g., [\"mot1\", \"mot2\", ...]).\n2. Do not include any introductory text, markdown formatting, or explanations.\n3. Ensure all words are lowercase, normalized (no accents), and simple.",
+        "hasOutputParser": true,
+        "needsFallback": true,
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2224,
+        560
+      ],
+      "id": "e3e46d13-620b-4272-9021-27c72769c2da",
+      "name": "Basic LLM Chain (Optimized)",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        2208,
+        768
+      ],
+      "id": "2e900729-6dd2-41be-935b-8a045a6f6201",
+      "name": "OpenRouter Chat Model10",
+      "credentials": {
+        "openRouterApi": {
+          "id": "2KeMCfhb5q2Z1laC",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "maxTokens": 1300,
+          "temperature": 0,
+          "timeout": 180000,
+          "topP": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2032,
+        768
+      ],
+      "id": "1140cb62-f684-4a28-b26c-2c5f98a417d8",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "wHZahJdKNDClKRcX",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "sources",
+        "options": {}
+      },
+      "id": "42222dd4-20d8-42bb-92fa-92e6bfac59e6",
+      "name": "Split Sources3",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        3056,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"keywords\": [\"pizza\", \"spagetti\", \"italia\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2368,
+        768
+      ],
+      "id": "0a022e19-3d19-461e-ac71-caa86578b21b",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "interest"
+            },
+            {
+              "name": "EMail"
+            },
+            {
+              "name": "userKey"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        560
+      ],
+      "id": "5293eeda-ad9d-411b-a0c1-4b37df322195",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "341356f1-b378-4c15-883e-88559b84e2e6",
+              "name": "unsubscribe",
+              "value": "=http://localhost:5678/webhook/unsubscribe-persona?key={{ $json.userKey }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2000,
+        560
+      ],
+      "id": "359f86c7-b2ef-4d05-b93c-3737fc231307",
+      "name": "Unsubscribe link"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "sources",
+              "value": "=[\n  \"https://feeds.bbci.co.uk/news/world/rss.xml\",\n  \"https://www.theguardian.com/international/rss\",\n  \"https://feeds.reuters.com/reuters/topNews\",\n  \"https://www.aljazeera.com/xml/rss/all.xml\",\n  \"https://rss.dw.com/rdf/rss-en-all\",\n  \"https://feeds.npr.org/1001/rss.xml\",\n  \"https://www.lemonde.fr/rss/une.xml\",\n  \"https://www.lemonde.fr/culture/rss_full.xml\",\n  \"https://www.newyorker.com/feed/culture\",\n  \"https://pitchfork.com/rss/news/\",\n  \"https://hyperallergic.com/feed/\",\n  \"https://www.vulture.com/rss/index.xml\",\n  \"https://www.nature.com/nature/articles?type=news&format=rss\",\n  \"https://www.quantamagazine.org/feed/\",\n  \"https://www.smithsonianmag.com/rss/latest-articles/\",\n  \"https://news.nationalgeographic.com/index.rss\",\n  \"https://feeds.arstechnica.com/arstechnica/index/\",\n  \"https://www.wired.com/feed/rss\",\n  \"https://news.ycombinator.com/rss\",\n  \"https://www.technologyreview.com/feed/\",\n  \"https://globalvoices.org/feed/\",\n  \"https://www.atlasobscura.com/feed/atom\",\n  \"https://theconversation.com/global/articles.atom\",\n  \"https://restofworld.org/feed/\",\n  \"https://www.scmp.com/rss/91/feed\",\n  \"https://www.theafricareport.com/feed/\",\n  \"https://www.messynessychic.com/feed/\",\n  \"https://www.brainpickings.org/feed/\",\n  \"https://kottke.org/feed/rss\",\n  \"https://www.theparisreview.org/feed/\",\n  \"https://lithub.com/feed/\",\n  \"https://aeon.co/feed.rss\",\n  \"https://nautil.us/feed/\",\n  \"https://www.lrb.co.uk/feeds/articles\",\n  \"https://psyche.co/feed\",\n  \"https://www.openculture.com/feed\",\n  \"https://publicdomainreview.org/feed/\",\n  \"https://www.eater.com/rss/index.xml\",\n  \"https://www.atlasobscura.com/feed/atom\",\n  \"https://www.afar.com/feeds/afar-magazine-rss-feed\",\n  \"https://www.theatlantic.com/feed/all/\",\n  \"https://www.noemamag.com/feed/\",\n  \"https://www.delayed-gratification.co.uk/feed/\",\n  \"https://www.positive.news/feed/\"\n]",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6d2e6f7b-bf61-44f8-9a9c-89dbfab04b5c",
+      "name": "set Sources",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2816,
+        560
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "44950699-4f85-47e3-87a3-89bb77501ff5",
+      "name": "Iterate over sources",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        3296,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.sources }}",
+        "options": {}
+      },
+      "id": "4b564827-2bf8-43a4-915d-e5bfaca11d2f",
+      "name": "Get articles",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        3472,
+        656
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const unique = [];\nconst seen = new Set();\n\nconst normalize = (str) => {\n  return String(str || '')\n    .toLowerCase()\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .replace(/[^a-z0-9\\s]/g, ' ');\n};\n\n// 1. Get Keywords\nconst llmData = $('Basic LLM Chain (Optimized)').first().json;\nlet rawKeywords = [];\nif (llmData?.output?.keywords) {\n    rawKeywords = Array.isArray(llmData.output.keywords) ? llmData.output.keywords : Object.values(llmData.output.keywords);\n}\n\nconst allKeywords = [...new Set(rawKeywords.map(normalize).filter(s => s.length > 2))];\n\nconsole.log(`🎯 Searching for: ${allKeywords.length} terms:`, allKeywords);\n\n// 2. Score using flexible matching\n$input.all().forEach((item, index) => {\n  const title = item.json?.title || '';\n  const link = item.json?.link || '';\n  \n  if (!seen.has(link) && link) {\n    seen.add(link);\n    \n    const fullText = normalize(`${item.json.title} ${item.json.content} ${item.json.description}`);\n    \n    let uniqueMatches = 0;\n    let totalHits = 0;\n\n    allKeywords.forEach(kw => {\n      let regex;\n      if (kw.length >= 6) {\n        // Stem it to catch plurals/conjugations\n        const base = kw.slice(0, -2);\n        regex = new RegExp(`\\\\b${base}`, 'g');\n      } else {\n        // Exact match for short words\n        regex = new RegExp(`\\\\b${kw}\\\\b`, 'g');\n      }\n\n      const matches = fullText.match(regex);\n      if (matches) {\n        uniqueMatches += 1;\n        totalHits += matches.length;\n      }\n    });\n\n    if (uniqueMatches > 0) {\n      unique.push({\n        json: {\n          title: title,\n          link: link,\n          snippet: (item.json.contentSnippet || item.json.description || '').substring(0, 100),\n          wordsInCommon: uniqueMatches,\n          totalHits: totalHits\n        }\n      });\n    }\n  }\n});\n\n// 3. Sort and Return with pairedItem fix\nreturn unique\n  .sort((a, b) => b.json.wordsInCommon - a.json.wordsInCommon || b.json.totalHits - a.json.totalHits)\n  .slice(0, 5)\n  .map((item, index) => ({\n    json: item.json,\n    pairedItem: { item: index } // Fixes the Missing pairedItem error\n  }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3904,
+        544
+      ],
+      "id": "a855b2ec-bdc3-4502-baf0-3509b0efd076",
+      "name": "Filter out unimportant articles",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Récupérer tous les articles filtrés par le nœud précédent\nconst articles = $input.all().map(item => item.json);\n\nlet articlesHtml = \"\";\n\n// 2. Boucler sur chaque article pour créer son bloc HTML\nif (articles.length === 0) {\n  articlesHtml = \"<p>Aucun article correspondant à vos critères n'a été trouvé aujourd'hui.</p>\";\n} else {\n  articles.forEach(article => {\n    // Nettoyage basique pour éviter les erreurs d'affichage\n    const title = article.title || \"Titre indisponible\";\n    const link = article.link || \"#\";\n    const snippet = article.snippet ? article.snippet + \"...\" : \"Résumé indisponible.\";\n\n    articlesHtml += `\n      <div style=\"margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #e2e8f0;\">\n        <h2 style=\"margin: 0 0 10px 0; font-size: 20px;\">\n          <a href=\"${link}\" style=\"text-decoration: none; color: #2b6cb0;\">${title}</a>\n        </h2>\n        <p style=\"margin: 0 0 15px 0; font-size: 15px; color: #4a5568;\">${snippet}</p>\n        <a href=\"${link}\" style=\"display: inline-block; background-color: #edf2f7; color: #2d3748; padding: 8px 15px; border-radius: 5px; text-decoration: none; font-size: 14px; font-weight: bold;\">Lire l'article</a>\n      </div>\n    `;\n  });\n}\n\n// 3. Intégrer les articles dans le template HTML global\nconst unsubLink = $('Unsubscribe link').first().json.unsubscribe;\nconst emailHtml = `\n<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Your Daily Briefing</title>\n  <style>\n    body { font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif; background-color: #f4f4f7; margin: 0; padding: 20px; color: #333; }\n    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; border: 1px solid #dcdcdc; }\n    .header { padding: 30px 24px; border-bottom: 1px solid #eee; text-align: center; }\n    .header h1 { margin: 0; font-size: 24px; color: #2d3748; }\n    .header p { margin: 10px 0 0 0; font-size: 14px; color: #2d3748; }\n    .content { padding: 24px 20px; }\n    .footer { text-align: center; padding: 20px; font-size: 12px; color: #718096; background: #f9f9f9; border-top: 1px solid #eee; }\n    .unsub-link { color: #718096; text-decoration: underline; }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <div class=\"header\">\n      <h1>Your Daily Briefing</h1>\n      <p>A curated selection of news, tailored to your interests.</p>\n    </div>\n    \n    <div class=\"content\">\n      ${articlesHtml}\n    </div>\n    \n    <div class=\"footer\">\n      <p>You are receiving this update because you subscribed to the Persona briefing service. \n      We process this data solely to provide you with relevant news summaries, as per your request.</p>\n      \n      <p>Your privacy matters to us. We do not sell your personal data. \n      If you wish to stop receiving these updates, you can unsubscribe any time.</p>\n      \n      <a href=\"${unsubLink}\" class=\"unsub-link\">Unsubscribe</a>\n    </div>\n  </div>\n</body>\n</html>\n`;\n\n// 4. Retourner un seul item contenant le code HTML final\nreturn [{\n  json: {\n    subject: \"Voici vos actualités Persona !\",\n    htmlEmail: emailHtml\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4160,
+        544
+      ],
+      "id": "b058f4da-b30a-4791-9a8d-f8d8ececefdc",
+      "name": "HTMLize",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('When Executed by Another Workflow').item.json.EMail }}",
+        "subject": "=Persona Newsletter verification",
+        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Your Personalized Briefing</title>\n  <style>\n    body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f7fafc; color: #333333; margin: 0; padding: 20px; }\n    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.02); border: 1px solid #e2e8f0; }\n    .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px 24px; color: white; text-align: center; }\n    .header h1 { margin: 0; font-size: 28px; line-height: 1.2; }\n    .header p { margin: 10px 0 0 0; font-size: 14px; opacity: 0.92; line-height: 1.5; }\n    .content { padding: 24px 20px; background: #f9f9f9; line-height: 1.6; }\n  </style>\n</head>\n<body>\n\n    <div class=\"content\">\n      {{ $json.subject }}\n      {{ $json.htmlEmail }}\n    </div>\n\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        4416,
+        544
+      ],
+      "id": "6161bbee-9a46-426b-9c7d-5674465df44c",
+      "name": "Send",
+      "webhookId": "3f6c6acf-91cd-45a4-ac10-7e89fc131a03",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "2xRvAcJFli7hSpVu",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Choose Keywords\nCreate a big amount of words based on the interests.",
+        "height": 608,
+        "width": 944,
+        "color": "#35330F"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1616,
+        352
+      ],
+      "typeVersion": 1,
+      "id": "d93fea94-3888-4f97-876b-c24e6992591e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Acquire Articles\nGet articles and the latest news from a different sources",
+        "height": 608,
+        "width": 944,
+        "color": "#102B20"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2720,
+        352
+      ],
+      "typeVersion": 1,
+      "id": "1bdaf93b-edb4-45f4-8020-297e001fc1cd",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Send newsletter\nFormat the filtered articles to send it into a newsletter",
+        "height": 608,
+        "width": 880,
+        "color": "#22263B"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3808,
+        352
+      ],
+      "typeVersion": 1,
+      "id": "8f83b1bb-a049-437d-be46-8140656145ae",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "interest": "nature, animals, ecology, pollution",
+          "EMail": "almacinamos@gmail.com",
+          "userKey": "3ed71ae5-36db-4647-9a58-8d23940fc207"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Basic LLM Chain (Optimized)": {
+      "main": [
+        [
+          {
+            "node": "set Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model10": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain (Optimized)",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain (Optimized)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Sources3": {
+      "main": [
+        [
+          {
+            "node": "Iterate over sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain (Optimized)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Unsubscribe link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unsubscribe link": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain (Optimized)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "set Sources": {
+      "main": [
+        [
+          {
+            "node": "Split Sources3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Iterate over sources": {
+      "main": [
+        [
+          {
+            "node": "Filter out unimportant articles",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get articles": {
+      "main": [
+        [
+          {
+            "node": "Iterate over sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter out unimportant articles": {
+      "main": [
+        [
+          {
+            "node": "HTMLize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTMLize": {
+      "main": [
+        [
+          {
+            "node": "Send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": 480,
+    "availableInMCP": false
+  },
+  "versionId": "0205c4fc-71e2-4647-9e89-d273a8f1174f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"
+  },
+  "id": "0gd7DyuMDRnPwf9i",
+  "tags": []
+}
