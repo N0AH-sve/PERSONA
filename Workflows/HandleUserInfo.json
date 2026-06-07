@@ -233,17 +233,7 @@
       "name": "Success output"
     }
   ],
-  "pinData": {
-    "When Executed by Another Workflow": [
-      {
-        "json": {
-          "EMail": "almacinamos@gmail.com",
-          "Interests": "yoyo, games",
-          "Hours": "69"
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "connections": {
     "When Executed by Another Workflow": {
       "main": [

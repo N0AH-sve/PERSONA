@@ -1,6 +1,6 @@
 # Persona — N8N Workflows (Prototype)
 
-Persona is a personalisable AI newsletter automation implemented as n8n workflows. It runs without a UI — users interact via a chatbot trigger which collects or deduces an email, interests, and schedule. The workflows fetch news, filter by user interests, generate summaries, and send scheduled newsletters.
+Persona is a personalisable AI newsletter automation implemented as n8n workflows. It runs without a UI — users interact via a chatbot trigger which collects or deduces an email, interests, and schedule. The workflows fetch news from multiple RSS sources, filter by user interests using the in-workflow matching logic, generate summaries, and send scheduled newsletters.
 
 Deliverables
 ------------
@@ -25,6 +25,7 @@ Exporting & sharing workflows (sanitization)
 --------------------------------------------
 - In n8n Editor, export workflows as JSON using the `Download` or `Export` option.
 - Before sharing publicly, remove or anonymize credential *names* and any fields that may contain secrets or environment-specific headers. Replace credential names with placeholders like `CREDENTIAL_SUPABASE_PLACEHOLDER`.
+- Remove any pinned test data (`pinData`) or sample records containing real emails, user keys, or other personal data before sharing.
 - NEVER commit secret files, raw tokens, or screenshots containing credentials to version control.
 
 Security & GDPR summary
@@ -34,6 +35,7 @@ Security & GDPR summary
 - Minimization: Only `EMail`, `Interests`, and scheduling metadata are stored.
 - Validation: `HandleUserInfo.json` implements email validation.
 - Credential handling: keep credentials in n8n; do not export them into repo files.
+- External services currently used: OpenRouter, OpenAI, Gmail, and Supabase. The current newsletter workflow does not depend on Tavily or Wikipedia.
 
 Error handling & resilience
 ---------------------------
@@ -51,7 +53,7 @@ Testing recommendations
 -----------------------
 - Use a staging Supabase project and test Gmail account.
 - Mock values with the N8N pin/mock data feature
-- Manual smoke tests: subscribe/unsubscribe flows using a test email and verify database state changes and emails sent.=
+- Manual smoke tests: subscribe/unsubscribe flows using a test email and verify database state changes and emails sent.
 
 Contact
 -------

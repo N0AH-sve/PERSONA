@@ -332,17 +332,7 @@
       }
     }
   ],
-  "pinData": {
-    "When Executed by Another Workflow": [
-      {
-        "json": {
-          "interest": "nature, animals, ecology, pollution, earth, vegetarian, climate",
-          "EMail": "almacinamos@gmail.com",
-          "userKey": "3ed71ae5-36db-4647-9a58-8d23940fc207"
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "connections": {
     "Basic LLM Chain (Optimized)": {
       "main": [

@@ -9,7 +9,7 @@ Scope & data flow (summary)
 - Data collected: `EMail` (personal identifier), `Interests` (preferences), `Hours`/`timeInterval` (scheduling metadata), `nextTime`.
 - Primary storage: Supabase table `PersonaUserData` (via `ConfirmSubscribe.json`, `PersonaMainLoop.json`, `Unsubscribe.json`).
 - Ingress points: chat trigger (`Chatbotsubscriber.json`) and webhooks (`InterceptSubscribeTrigger.json`, `Unsubscribe.json`).
-- Outbound processors: Gmail (send verification/newsletters), external LLMs/APIs (OpenRouter, Google Gemini, Tavily, Wikipedia plugin) used for content generation and research.
+- Outbound processors: Gmail (send verification/newsletters), external LLMs/APIs (OpenRouter, Google Gemini) used for keyword generation, filtering, and newsletter composition.
 
 Key findings (security audit)
 ----------------------------
@@ -28,10 +28,10 @@ Key findings (security audit)
 5. Use of third-party processors
 	- Supabase (PaaS DB) — primary data controller/processor for storage.
 	- Gmail (sending) — transmits email messages to users.
-	- OpenRouter / Google Gemini / Tavily / Wikipedia — used for generating or verifying content. Some prompts explicitly avoid passing email addresses to LLMs (see `Web-research.json` comment about GDPR safety), which helps reduce PII leakage.
+	- OpenRouter / Google Gemini — used for generating keywords and supporting newsletter assembly. Some prompts explicitly avoid passing email addresses to LLMs in the workflow prompts/comments, which helps reduce PII leakage.
 
 6. Secrets & credentials
-	- Workflows include credential references (Supabase API, Gmail OAuth2, OpenRouter, Tavily, Google API ids). These are stored as n8n credentials (not visible in plaintext in the JSON exports here), but ensure they remain in n8n credential storage and not checked into VCS.
+	- Workflows include credential references (Supabase API, Gmail OAuth2, OpenRouter, Google API ids). These are stored as n8n credentials (not visible in plaintext in the JSON exports here), but ensure they remain in n8n credential storage.
 
 7. Transport & exposure
 	- Webhook endpoints are used to confirm subscriptions and to unsubscribe. These endpoints must be served over HTTPS and protected from enumeration/replay where possible. The confirmation flow uses `resumeUrl` tokens to bind confirmation — avoid exposing long-lived tokens in logs.
@@ -49,7 +49,7 @@ GDPR compliance mapping (evidence + gaps)
 - Right to erasure: Evidence — `Unsubscribe.json` deletes rows matching the email filter.
 - Right to restriction / portability: Gap — no explicit export endpoint shown. Recommendation: implement an authenticated export (CSV/JSON) for a user after verification.
 - Data retention: Gap — retention policy not defined. Recommendation: document retention periods and implement scheduled purging or archiving for inactive accounts.
-- Data Processing Agreements (DPAs): Gap — third-party processors are used. Recommendation: obtain DPAs with Supabase, Gmail (Google Workspace), and any LLM vendors (OpenRouter, Tavily, Google) and keep records of processing activities (Article 30).
+- Data Processing Agreements (DPAs): Gap — third-party processors are used. Recommendation: obtain DPAs with Supabase, Gmail (Google Workspace), and any LLM vendors you still use (OpenRouter, Google) and keep records of processing activities (Article 30).
 
 Threats & recommended mitigations
 ---------------------------------
@@ -67,7 +67,7 @@ Threats & recommended mitigations
 Operational / procedural recommendations
 -------------------------------------
 1. Add a small privacy notice and a link in the confirmation email (see `ConfirmSubscribe.json` email template) describing data collected and processors.
-2. Maintain a record of processing activities (RoPA) including processors: Supabase, Gmail/Google, OpenRouter, Google Gemini, Tavily, Wikipedia plugin.
+2. Maintain a record of processing activities (RoPA) including processors: Supabase, Gmail/Google, OpenRouter, Google Gemini.
 3. Execute DPAs with third parties where available, and document their security features (encryption at rest/transport, residency, access controls).
 4. Restrict LLM prompts to non-PII contexts; where content generation requires user topics only, pass only the `Interests` field.
 5. Implement or document a secure admin process for handling access to n8n credentials; do not export credentials into repo files.
@@ -79,18 +79,18 @@ Checklist / Proof-of-Implementation (quick)
 - Deletion on request: Implemented — `Unsubscribe.json` deletes row by email.
 - Data minimization: Implemented — only `EMail`, `Interests`, `Hours/timeInterval` stored.
 - Email validation: Implemented — `HandleUserInfo.json` email check code node.
-- No PII to LLMs (intended): Stated in `Web-research.json` prompts. Verify runtime to ensure no accidental PII is sent.
+- No PII to LLMs (intended): Stated in workflow prompts/comments. Verify runtime to ensure no accidental PII is sent.
 
 Next steps & evidence to gather
 ------------------------------
 1. Confirm where n8n credentials are stored (n8n instance environment). Ensure they are not commited to VCS.
-2. Obtain DPAs / security whitepapers from Supabase, Google (Gmail/Workspace), OpenRouter, Tavily.
+2. Obtain DPAs / security whitepapers from Supabase, Google (Gmail/Workspace), OpenRouter, and any other live vendors you still use.
 3. Add a short Privacy Policy and a data subject request process (endpoints + verification).
 4. Implement export endpoint for portability and a management endpoint for rectification.
 
 Contact and revision history
 ----------------------------
-Generated from the workflows in the repository: `Workflows/Chatbotsubscriber.json`, `Workflows/HandleUserInfo.json`, `Workflows/ConfirmSubscribe.json`, `Workflows/InterceptSubscribeTrigger.json`, `Workflows/PersonaMainLoop.json`, `Workflows/Unsubscribe.json`, `Workflows/Web-research.json`.
+Generated from the workflows in the repository: `Workflows/Chatbotsubscriber.json`, `Workflows/HandleUserInfo.json`, `Workflows/ConfirmSubscribe.json`, `Workflows/InterceptSubscribeTrigger.json`, `Workflows/PersonaMainLoop.json`, `Workflows/Newsletter.json`, `Workflows/Unsubscribe.json`.
 
 Last updated: 2026-06-03
 
@@ -126,7 +126,7 @@ The repository shows implementation patterns; to produce verifiable proof artifa
 
 - **Prompt sanitization checks:** run a small set of inputs through the content-generation nodes and capture the request payloads sent to external LLMs, verifying no `EMail` fields are present.
 
-- **DPAs & vendor docs:** collect DPA or security whitepaper links from Supabase, Google Workspace (Gmail), and each LLM vendor used (OpenRouter, Tavily, Google). Store copies/links in your records.
+- **DPAs & vendor docs:** collect DPA or security whitepaper links from Supabase, Google Workspace (Gmail), and each live LLM vendor used (OpenRouter, Google). Store copies/links in your records.
 
 Notes on publishing evidence
 ---------------------------

@@ -453,19 +453,7 @@
       "name": "Updated user output"
     }
   ],
-  "pinData": {
-    "When Executed by Another Workflow": [
-      {
-        "json": {
-          "EMail": "almacinamos@gmail.com",
-          "Interests": "one piece",
-          "Hours": 67,
-          "token": null,
-          "id": null
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "connections": {
     "Get a row": {
       "main": [
