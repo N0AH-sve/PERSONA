@@ -4,7 +4,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Act as a keyword generator. Topics: {{ $('When Executed by Another Workflow').item.json.interest }}.\n\nReturn between 20 and 50 unique, common, and relevant keywords, names from the topics.\n\nCRITICAL FORMATTING RULES:\n1. Output ONLY a raw JSON array of strings (e.g., [\"mot1\", \"mot2\", ...]).\n2. Do not include any introductory text, markdown formatting, or explanations.\n3. Ensure all words are lowercase, normalized (no accents), and simple.",
+        "text": "=Act as a keyword generator. Topics: {{ $('When Executed by Another Workflow').item.json.interest }}.\n\nReturn between 20 and 50 unique, common, and relevant CONCISE keywords, names from the topics. (It's to find news on the themes of the interests)\n\nCRITICAL FORMATTING RULES:\n1. Output ONLY a raw JSON array of strings (e.g., [\"mot1\", \"mot2\", ...]).\n2. Do not include any introductory text, markdown formatting, or explanations.\n3. Ensure all words are lowercase, normalized (no accents), and simple.",
         "hasOutputParser": true,
         "needsFallback": true,
         "messages": {
@@ -15,7 +15,7 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        2224,
+        2096,
         560
       ],
       "id": "e3e46d13-620b-4272-9021-27c72769c2da",
@@ -30,7 +30,7 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
       "typeVersion": 1,
       "position": [
-        2208,
+        2080,
         768
       ],
       "id": "2e900729-6dd2-41be-935b-8a045a6f6201",
@@ -46,9 +46,9 @@
       "parameters": {
         "model": {
           "__rl": true,
-          "value": "gpt-4o-mini",
+          "value": "gpt-5.4-mini",
           "mode": "list",
-          "cachedResultName": "gpt-4o-mini"
+          "cachedResultName": "gpt-5.4-mini"
         },
         "builtInTools": {},
         "options": {
@@ -61,7 +61,7 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        2032,
+        1904,
         768
       ],
       "id": "1140cb62-f684-4a28-b26c-2c5f98a417d8",
@@ -89,12 +89,13 @@
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\n\t\"keywords\": [\"pizza\", \"spagetti\", \"italia\"]\n}"
+        "jsonSchemaExample": "{\n\t\"keywords\": [\"pizza\", \"spagetti\", \"italia\"]\n}",
+        "autoFix": true
       },
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        2368,
+        2240,
         768
       ],
       "id": "0a022e19-3d19-461e-ac71-caa86578b21b",
@@ -119,7 +120,7 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        1760,
+        1632,
         560
       ],
       "id": "5293eeda-ad9d-411b-a0c1-4b37df322195",
@@ -142,7 +143,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2000,
+        1872,
         560
       ],
       "id": "359f86c7-b2ef-4d05-b93c-3737fc231307",
@@ -216,7 +217,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// 1. Récupérer tous les articles filtrés par le nœud précédent\nconst articles = $input.all().map(item => item.json);\n\nlet articlesHtml = \"\";\n\n// 2. Boucler sur chaque article pour créer son bloc HTML\nif (articles.length === 0) {\n  articlesHtml = \"<p>Aucun article correspondant à vos critères n'a été trouvé aujourd'hui.</p>\";\n} else {\n  articles.forEach(article => {\n    // Nettoyage basique pour éviter les erreurs d'affichage\n    const title = article.title || \"Titre indisponible\";\n    const link = article.link || \"#\";\n    const snippet = article.snippet ? article.snippet + \"...\" : \"Résumé indisponible.\";\n\n    articlesHtml += `\n      <div style=\"margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #e2e8f0;\">\n        <h2 style=\"margin: 0 0 10px 0; font-size: 20px;\">\n          <a href=\"${link}\" style=\"text-decoration: none; color: #2b6cb0;\">${title}</a>\n        </h2>\n        <p style=\"margin: 0 0 15px 0; font-size: 15px; color: #4a5568;\">${snippet}</p>\n        <a href=\"${link}\" style=\"display: inline-block; background-color: #edf2f7; color: #2d3748; padding: 8px 15px; border-radius: 5px; text-decoration: none; font-size: 14px; font-weight: bold;\">Lire l'article</a>\n      </div>\n    `;\n  });\n}\n\n// 3. Intégrer les articles dans le template HTML global\nconst unsubLink = $('Unsubscribe link').first().json.unsubscribe;\nconst emailHtml = `\n<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Your Daily Briefing</title>\n  <style>\n    body { font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif; background-color: #f4f4f7; margin: 0; padding: 20px; color: #333; }\n    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; border: 1px solid #dcdcdc; }\n    .header { padding: 30px 24px; border-bottom: 1px solid #eee; text-align: center; }\n    .header h1 { margin: 0; font-size: 24px; color: #2d3748; }\n    .header p { margin: 10px 0 0 0; font-size: 14px; color: #2d3748; }\n    .content { padding: 24px 20px; }\n    .footer { text-align: center; padding: 20px; font-size: 12px; color: #718096; background: #f9f9f9; border-top: 1px solid #eee; }\n    .unsub-link { color: #718096; text-decoration: underline; }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <div class=\"header\">\n      <h1>Your Daily Briefing</h1>\n      <p>A curated selection of news, tailored to your interests.</p>\n    </div>\n    \n    <div class=\"content\">\n      ${articlesHtml}\n    </div>\n    \n    <div class=\"footer\">\n      <p>You are receiving this update because you subscribed to the Persona briefing service. \n      We process this data solely to provide you with relevant news summaries, as per your request.</p>\n      \n      <p>Your privacy matters to us. We do not sell your personal data. \n      If you wish to stop receiving these updates, you can unsubscribe any time.</p>\n      \n      <a href=\"${unsubLink}\" class=\"unsub-link\">Unsubscribe</a>\n    </div>\n  </div>\n</body>\n</html>\n`;\n\n// 4. Retourner un seul item contenant le code HTML final\nreturn [{\n  json: {\n    subject: \"Voici vos actualités Persona !\",\n    htmlEmail: emailHtml\n  }\n}];"
+        "jsCode": "// 1. Récupérer tous les articles filtrés par le nœud précédent\nconst articles = $input.all().map(item => item.json);\n\nlet articlesHtml = \"\";\n\n// 2. Boucler sur chaque article pour créer son bloc HTML\nif (articles.length === 0) {\n  articlesHtml = \"<p>Aucun article correspondant à vos critères n'a été trouvé aujourd'hui.</p>\";\n} else {\n  articles.forEach(article => {\n    // Nettoyage basique pour éviter les erreurs d'affichage\n    const title = article.title || \"Titre indisponible\";\n    const link = article.link || \"#\";\n    const snippet = article.snippet ? article.snippet + \"...\" : \"Résumé indisponible.\";\n\n    articlesHtml += `\n      <div style=\"margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #e2e8f0;\">\n        <h2 style=\"margin: 0 0 10px 0; font-size: 20px;\">\n          <a href=\"${link}\" style=\"text-decoration: none; color: #2b6cb0;\">${title}</a>\n        </h2>\n        <p style=\"margin: 0 0 15px 0; font-size: 15px; color: #4a5568;\">${snippet}</p>\n        <a href=\"${link}\" style=\"display: inline-block; background-color: #edf2f7; color: #2d3748; padding: 8px 15px; border-radius: 5px; text-decoration: none; font-size: 14px; font-weight: bold;\">Lire l'article</a>\n      </div>\n    `;\n  });\n}\n\n// 3. Intégrer les articles dans le template HTML global\nconst unsubLink = $('Unsubscribe link').first().json.unsubscribe;\nconst emailHtml = `\n<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Your Daily Briefing</title>\n  <style>\n    body { font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif; background-color: #f4f4f7; margin: 0; padding: 20px; color: #333; }\n    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; border: 1px solid #dcdcdc; }\n    .header { padding: 30px 24px; border-bottom: 1px solid #eee; text-align: center; }\n    .header h1 { margin: 0; font-size: 24px; color: #2d3748; }\n    .header p { margin: 10px 0 0 0; font-size: 14px; color: #2d3748; }\n    .content { padding: 24px 20px; }\n    .footer { text-align: center; padding: 20px; font-size: 12px; color: #718096; background: #f9f9f9; border-top: 1px solid #eee; }\n    .unsub-link { color: #718096; text-decoration: underline; }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <div class=\"header\">\n      <h1>Your Daily Briefing</h1>\n      <p>A curated selection of news, tailored to your interests: ${$('When Executed by Another Workflow').first().json.interest}.</p>\n    </div>\n    \n    <div class=\"content\">\n      ${articlesHtml}\n    </div>\n    \n    <div class=\"footer\">\n      <p>You are receiving this update because you subscribed to the Persona briefing service. \n      We process this data solely to provide you with relevant news summaries, as per your request.</p>\n      \n      <p>Your privacy matters to us. We do not sell your personal data. \n      If you wish to stop receiving these updates, you can unsubscribe any time.</p>\n      \n      <a href=\"${unsubLink}\" class=\"unsub-link\">Unsubscribe</a>\n    </div>\n  </div>\n</body>\n</html>\n`;\n\n// 4. Retourner un seul item contenant le code HTML final\nreturn [{\n  json: {\n    subject: \"Voici vos actualités Persona !\",\n    htmlEmail: emailHtml\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -231,7 +232,7 @@
     {
       "parameters": {
         "sendTo": "={{ $('When Executed by Another Workflow').item.json.EMail }}",
-        "subject": "=Persona Newsletter verification",
+        "subject": "=Persona Newsletter",
         "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Your Personalized Briefing</title>\n  <style>\n    body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f7fafc; color: #333333; margin: 0; padding: 20px; }\n    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.02); border: 1px solid #e2e8f0; }\n    .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px 24px; color: white; text-align: center; }\n    .header h1 { margin: 0; font-size: 28px; line-height: 1.2; }\n    .header p { margin: 10px 0 0 0; font-size: 14px; opacity: 0.92; line-height: 1.5; }\n    .content { padding: 24px 20px; background: #f9f9f9; line-height: 1.6; }\n  </style>\n</head>\n<body>\n\n    <div class=\"content\">\n      {{ $json.subject }}\n      {{ $json.htmlEmail }}\n    </div>\n\n</body>\n</html>",
         "options": {}
       },
@@ -254,13 +255,13 @@
     {
       "parameters": {
         "content": "## Choose Keywords\nCreate a big amount of words based on the interests.",
-        "height": 608,
-        "width": 944,
+        "height": 704,
+        "width": 1104,
         "color": "#35330F"
       },
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        1616,
+        1456,
         352
       ],
       "typeVersion": 1,
@@ -298,13 +299,44 @@
       "typeVersion": 1,
       "id": "8f83b1bb-a049-437d-be46-8140656145ae",
       "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "maxTokens": 1300,
+          "temperature": 0,
+          "timeout": 180000,
+          "topP": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2240,
+        912
+      ],
+      "id": "64638b73-e55a-4e05-991a-ed5c7f6aa01e",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "wHZahJdKNDClKRcX",
+          "name": "OpenAI account"
+        }
+      }
     }
   ],
   "pinData": {
     "When Executed by Another Workflow": [
       {
         "json": {
-          "interest": "nature, animals, ecology, pollution",
+          "interest": "nature, animals, ecology, pollution, earth, vegetarian, climate",
           "EMail": "almacinamos@gmail.com",
           "userKey": "3ed71ae5-36db-4647-9a58-8d23940fc207"
         }
@@ -450,6 +482,17 @@
           }
         ]
       ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -461,7 +504,7 @@
     "executionTimeout": 480,
     "availableInMCP": false
   },
-  "versionId": "0205c4fc-71e2-4647-9e89-d273a8f1174f",
+  "versionId": "0b2b29d6-3e11-4eb6-9769-e8226471d641",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"

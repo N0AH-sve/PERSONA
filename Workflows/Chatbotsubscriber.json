@@ -1,10 +1,10 @@
 {
-  "name": "Chatbot subscriber",
+  "name": "Chatbotsubscriber",
   "nodes": [
     {
       "parameters": {
         "public": true,
-        "initialMessages": "Hi there! 👋\nMy name is Persona. Would you like to get update on news based on YOUR interests ?",
+        "mode": "webhook",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.chatTrigger",
@@ -21,7 +21,7 @@
       "parameters": {
         "needsFallback": true,
         "options": {
-          "systemMessage": "You are Persona, a news aggregator bot. Your job is to collect three things from the user: Email, Interests, and Preferred time range. If the user is missing any of these, ask them politely for the missing information. ONLY once you have all three, use the 'SaveUserToDatabase' tool once."
+          "systemMessage": "You are Persona, a news aggregator bot. Your job is to collect three things from the user: Email, Interests, and preferred time range (minimum is 1 hour). If the user is missing any of these, ask them politely for the missing information. ONLY once you have all three, use the 'SaveUserToDatabase' tool once."
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
@@ -253,7 +253,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "ef249ca9-f1a3-4d32-bc14-ba83bb25af30",
+  "versionId": "a205fb01-3978-460b-9dfc-1dd3775f6b46",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"

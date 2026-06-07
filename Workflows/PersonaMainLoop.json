@@ -198,23 +198,7 @@
       "name": "Call 'Newsletter'"
     }
   ],
-  "pinData": {
-    "Get many rows": [
-      {
-        "json": {
-          "id": 16,
-          "EMail": "almacinamos@gmail.com",
-          "Interests": "one piece",
-          "nextTime": "2026-06-08T12:22:43.848",
-          "timeInterval": 67,
-          "key": "29d4e936-5878-46ff-b9d0-932ef6f19a7d"
-        },
-        "pairedItem": {
-          "item": 0
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "connections": {
     "Schedule Trigger": {
       "main": [
@@ -278,7 +262,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "334739d9-c8d1-4aa9-a618-7eb7f1bbdee8",
+  "versionId": "3f7f370d-f9b9-4195-b3ff-da333cb0cc2f",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "ee1f33dc61cc1b82d1a1593430dd6eefcafe210538a3b83e985aef3afb388e37"
