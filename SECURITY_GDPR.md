@@ -94,3 +94,50 @@ Generated from the workflows in the repository: `Workflows/Chatbotsubscriber.jso
 
 Last updated: 2026-06-03
 
+Completed security measures (concise)
+-----------------------------------
+- **Double opt-in consent:** Implemented — `ConfirmSubscribe.json` sends confirmation email and `Wait until confirmation` enforces explicit consent.
+- **Deletion on request (erasure):** Implemented — `Unsubscribe.json` triggers `unsubscribe-persona` webhook which deletes the `PersonaUserData` row matching the email.
+- **Data minimization:** Implemented — only `EMail`, `Interests`, and scheduling metadata are persisted in `PersonaUserData`.
+- **Email validation:** Implemented — `HandleUserInfo.json` performs RFC-5322 style validation before persistence.
+- **Credential handling (practices):** Implemented — credentials are referenced as n8n credential entries (ensure they remain in n8n and out of VCS).
+- **PII avoidance in LLM prompts:** Implemented (intended) — prompts documented to avoid sending `EMail` to external LLMs; runtime sanitization recommended.
+
+Proof artifacts & how to produce them
+------------------------------------
+The repository shows implementation patterns; to produce verifiable proof artifacts for audits, collect the following from your runtime environment and include them in a secured evidence folder (not in VCS):
+
+- **Consent records:** export n8n execution data (or database consent timestamps) for `ConfirmSubscribe` executions. Example Supabase query:
+
+	SELECT email, created_at AS consent_timestamp
+	FROM "PersonaUserData"
+	WHERE created_at IS NOT NULL
+	ORDER BY created_at DESC
+
+- **Deletion proof:** run the deletion flow for a test email, then query Supabase before/after:
+
+	-- before: SELECT count(*) FROM "PersonaUserData" WHERE email = 'test@example.com';
+	-- call `Unsubscribe` webhook with test email
+	-- after: SELECT count(*) FROM "PersonaUserData" WHERE email = 'test@example.com';
+
+- **Credential storage evidence:** take a screenshot or export of your n8n credential entries (access-controlled) showing credentials exist only in n8n and not in repo.
+
+- **Email verification logs:** capture the sent confirmation message headers from Gmail or send logs showing the `resumeUrl` token was delivered (redact token values in published evidence).
+
+- **Prompt sanitization checks:** run a small set of inputs through the content-generation nodes and capture the request payloads sent to external LLMs, verifying no `EMail` fields are present.
+
+- **DPAs & vendor docs:** collect DPA or security whitepaper links from Supabase, Google Workspace (Gmail), and each LLM vendor used (OpenRouter, Tavily, Google). Store copies/links in your records.
+
+Notes on publishing evidence
+---------------------------
+- Do NOT commit secrets, raw tokens, or live logs with unredacted PII to VCS. Store audit evidence in a secured, access-controlled location (company drive, encrypted archive) and reference its availability in this document.
+- For public-facing proof, publish redacted exports and an auditor statement describing how to reproduce the artifacts using the queries/steps above.
+
+Error handling & resilience
+---------------------------
+To make the workflows reliable, observable, and safe under failure, implement the following across all nodes and integrations:
+
+- **Input validation & sanitization:** validate and normalize all inbound fields (email syntax is already validated in `HandleUserInfo.json`). Also validate `Interests` and `timeInterval` formats and reject malformed inputs early.
+- **Retries with backoff:** on transient network or API failures (Supabase, Gmail, LLMs), use exponential backoff with a capped retry count. Ensure idempotency where possible (use deduplication keys for writes).
+- **Timeouts & graceful degradation:** set short timeouts for external calls. If an LLM or news-source times out, fallback to cached content, a reduced newsletter, or queue the job for retry.
+- **Webhook verification & replay protection:** validate signatures or tokens on inbound webhooks, enforce short token expiry, and store used tokens to prevent replay.
